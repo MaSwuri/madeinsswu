@@ -1,0 +1,24 @@
+# Voice-casting RPG server (FastAPI + Whisper + Vosk)
+# Python 3.11+ (works with both conda and venv)
+#   venv : py -3.11 -m venv .venv  ->  .venv\Scripts\pip install -r requirements.txt
+#   conda: conda create -n castingspell-server python=3.11  ->  conda activate castingspell-server  ->  pip install -r requirements.txt
+# Only packages the server code uses directly (pip installs their dependencies automatically).
+# Keep this file ASCII-only: pip reads it with the PC's default encoding (cp949 / cp1252).
+
+# Web server
+fastapi==0.143.0
+uvicorn[standard]==0.54.0   # includes websockets (WebSocket) + watchfiles (reload)
+websockets==17.2
+SQLAlchemy==2.1.4
+pydantic==2.14.0
+
+# Audio processing
+numpy==2.4.6
+scipy==1.17.1
+soundfile==0.14.0
+librosa==0.11.0
+
+# Speech recognition
+faster-whisper==1.2.1   # final judgement (Whisper small)
+vosk==0.3.45            # live subtitles (vosk-model-small-ko-0.22 is downloaded on first run)
+koroman==1.0.16         # live subtitles: Korean -> romanization
