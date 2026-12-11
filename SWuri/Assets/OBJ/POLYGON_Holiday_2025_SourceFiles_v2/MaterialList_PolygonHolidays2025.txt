@@ -1,0 +1,221 @@
+-------------------
+Folder Name: Prefabs
+-------------------
+Prefab Name: SM_Bld_Pillar_Lights_Icicles_01
+    Mesh Name: SM_Bld_Pillar_Lights_Icicles_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Bld_Wall_Lights_Icicles_01
+    Mesh Name: SM_Bld_Wall_Lights_Icicles_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Bld_Wall_Lights_String_01
+    Mesh Name: SM_Bld_Wall_Lights_String_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Alpaca_01
+    Mesh Name: SM_Prop_Alpaca_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Bauble_01
+    Mesh Name: SM_Prop_Bauble_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Bow_01
+    Mesh Name: SM_Prop_Bow_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Candy_Cane_01
+    Mesh Name: SM_Prop_Candy_Cane_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Chicken_01
+    Mesh Name: SM_Prop_Chicken_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Chimney_01
+    Mesh Name: SM_Prop_Chimney_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Light_Tree_01
+    Mesh Name: SM_Prop_Light_Tree_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Bells_01
+    Mesh Name: SM_Prop_Neon_Bells_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Sleigh_01
+    Mesh Name: SM_Prop_Neon_Sleigh_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Sleigh_02
+    Mesh Name: SM_Prop_Neon_Sleigh_02
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Snowflake_01
+    Mesh Name: SM_Prop_Neon_Snowflake_01
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Snowflake_02
+    Mesh Name: SM_Prop_Neon_Snowflake_02
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Snowflake_03
+    Mesh Name: SM_Prop_Neon_Snowflake_03
+        Slot: Polygon_Holidays_2025_BlinkingLights_01
+            Albedo: PolygonHolidays_2025_01.png (_Albedo_Map)
+            _Standard_Emission_Map: PolygonHolidays_2025_Emission_01.png (_Standard_Emission_Map)
+            _Scrolling_Emission_Map: Blinking_Lights_01.png (_Scrolling_Emission_Map)
+            _SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D: Light_Mask_01.png (_SampleTexture2D_c9fff51f53c84e398cccf63c116e5856_Texture_1_Texture2D)
+
+Prefab Name: SM_Prop_Neon_Text_Christmas_01
+    Mesh Name: SM_Prop_Neon_Text_Christmas_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Text_Happy_01
+    Mesh Name: SM_Prop_Neon_Text_Happy_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Text_Holidays_01
+    Mesh Name: SM_Prop_Neon_Text_Holidays_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Text_Merry_01
+    Mesh Name: SM_Prop_Neon_Text_Merry_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Text_New_01
+    Mesh Name: SM_Prop_Neon_Text_New_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Text_Year_01
+    Mesh Name: SM_Prop_Neon_Text_Year_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Neon_Tree_01
+    Mesh Name: SM_Prop_Neon_Tree_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Present_01
+    Mesh Name: SM_Prop_Present_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Reindeer_01
+    Mesh Name: SM_Prop_Reindeer_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Snowman_01
+    Mesh Name: SM_Prop_Snowman_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+    Mesh Name: SM_Prop_Snowman_01_Hat_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+    Mesh Name: SM_Prop_Snowman_01_Left_Arm_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+    Mesh Name: SM_Prop_Snowman_01_Nose_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+    Mesh Name: SM_Prop_Snowman_01_Right_Arm_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
+Prefab Name: SM_Prop_Wreath_01
+    Mesh Name: SM_Prop_Wreath_01
+        Slot: Polygon_Holidays_2025_01
+            Albedo: PolygonHolidays_2025_01.png (_BaseMap)
+            Emission: PolygonHolidays_2025_Emission_01.png (_EmissionMap)
+            Albedo: PolygonHolidays_2025_01.png (_MainTex)
+
