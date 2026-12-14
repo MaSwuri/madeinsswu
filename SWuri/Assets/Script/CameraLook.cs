@@ -1,54 +1,71 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 디펜스용: 캐릭터는 제자리, 마우스로 화면(시점)만 돌리기
-// Player 오브젝트에 붙이고, Camera Pivot 칸에 CameraPivot을 넣으세요.
 public class CameraLook : MonoBehaviour
 {
-    [Tooltip("카메라의 부모 오브젝트 (CameraPivot)")]
-    public Transform cameraPivot;
-    public float mouseSensitivity = 0.1f;
+    [Header("시점 연결")]
+    public Transform cameraPivot;          // Player 자식의 CameraPivot 연결
 
-    [Header("위아래 각도 제한")]
-    public float minPitch = -30f;
-    public float maxPitch = 40f;
+    [Header("멀미 방지 & 감도 설정")]
+    public float mouseSensitivity = 0.15f; // macOS 기준 편안한 감도 (빠르면 0.08~0.1로 낮춤)
+    public float smoothTime = 0.04f;       // 화면 회전 부드러움
+    public float minPitch = -65f;
+    public float maxPitch = 75f;
 
-    [Header("좌우 각도 제한 (시작 방향 기준)")]
-    public bool limitYaw = true;
-    public float maxYaw = 90f;   // 시작 방향에서 좌우로 90도까지만
-
-    float pitch;
-    float yaw;
-    float startYaw;
+    private float targetYaw;
+    private float targetPitch;
+    private float currentYaw;
+    private float currentPitch;
+    private float yawVelocity;
+    private float pitchVelocity;
 
     void Start()
     {
-        startYaw = transform.eulerAngles.y;
+        targetYaw = currentYaw = transform.eulerAngles.y;
+        if (cameraPivot != null)
+        {
+            targetPitch = currentPitch = cameraPivot.localEulerAngles.x;
+            if (targetPitch > 180f) targetPitch -= 360f;
+        }
+
         LockCursor(true);
     }
 
     void Update()
     {
-        // ESC: 커서 풀기 / 화면 클릭: 다시 잠그기
-        if (Keyboard.current.escapeKey.wasPressedThisFrame) LockCursor(false);
-        if (Mouse.current.leftButton.wasPressedThisFrame) LockCursor(true);
+        if (Mouse.current == null) return;
+
+        // ESC로 커서 잠금 해제 / Game 창 클릭 시 다시 고정
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            LockCursor(false);
+        }
+        else if (Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+        {
+            LockCursor(true);
+            return;
+        }
+
         if (Cursor.lockState != CursorLockMode.Locked) return;
 
-        Vector2 delta = Mouse.current.delta.ReadValue() * mouseSensitivity;
+        Vector2 delta = Mouse.current.delta.ReadValue();
+        targetYaw += delta.x * mouseSensitivity;
+        targetPitch -= delta.y * mouseSensitivity;
+        targetPitch = Mathf.Clamp(targetPitch, minPitch, maxPitch);
 
-        // 좌우: 캐릭터(Player)가 제자리에서 몸을 돌림
-        yaw += delta.x;
-        if (limitYaw) yaw = Mathf.Clamp(yaw, -maxYaw, maxYaw);
-        transform.rotation = Quaternion.Euler(0f, startYaw + yaw, 0f);
+        currentYaw = Mathf.SmoothDamp(currentYaw, targetYaw, ref yawVelocity, smoothTime);
+        currentPitch = Mathf.SmoothDamp(currentPitch, targetPitch, ref pitchVelocity, smoothTime);
 
-        // 위아래: 카메라만 기울임
-        pitch = Mathf.Clamp(pitch - delta.y, minPitch, maxPitch);
-        cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        transform.rotation = Quaternion.Euler(0f, currentYaw, 0f);
+        if (cameraPivot != null)
+        {
+            cameraPivot.localRotation = Quaternion.Euler(currentPitch, 0f, 0f);
+        }
     }
 
-    void LockCursor(bool locked)
+    private void LockCursor(bool isLocked)
     {
-        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = !locked;
+        Cursor.lockState = isLocked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !isLocked;
     }
 }

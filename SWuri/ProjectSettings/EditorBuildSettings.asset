@@ -8,6 +8,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/0_intro.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/1_mob.unity
+    guid: 13346c85bebdd41a5821babd60cbbebb
+  - enabled: 1
+    path: Assets/Scenes/2_boating.unity
+    guid: daca7cb90f9304b178600ea8339dc27b
+  - enabled: 1
+    path: Assets/Scenes/3_boss.unity
+    guid: d8df0267a0eaf4f5db13156d85ca18c1
+  - enabled: 1
+    path: Assets/Scenes/4_credit.unity
+    guid: 55761d3a31aeb41e5bf4344442da23e1
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
