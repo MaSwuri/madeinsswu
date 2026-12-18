@@ -2,40 +2,43 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
+// ì„¤ì •ì°½ íƒ­ ì „í™˜ (íƒ­ ë²„íŠ¼ On Clickì€ ë¹„ì›Œ ë‘ê¸°)
 public class SettingsTabController : MonoBehaviour
 {
     [Serializable]
     public class Tab
     {
-        public Button button;
-        public GameObject page;
-        public GameObject underline;
+        public Button button;        // íƒ­ ë²„íŠ¼
+        public GameObject page;      // íƒ­ ë‚´ìš©
+        public GameObject underline; // ì„ íƒ í‘œì‹œ (ì—†ì–´ë„ ë¨)
     }
 
     [SerializeField] private Tab[] tabs;
 
+    // íƒ­ ë²„íŠ¼ í´ë¦­ ìë™ ì—°ê²°
     private void Awake()
     {
         for (int i = 0; i < tabs.Length; i++)
         {
-            int index = i; // °¢ ÆäÀÌÁö ¹øÈ£ ÀúÀå
+            int index = i;   // í´ë¦­ ì‹œ ì‚¬ìš©í•  ë²ˆí˜¸ ì €ì¥
 
             if (tabs[i].button == null)
             {
-                Debug.LogError($"TabsÀÇ Element {i}¿¡ ButtonÀÌ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+                Debug.LogError($"[SettingsTabController] Tabsì˜ Element {i}ì— Buttonì´ ì—†ìŠµë‹ˆë‹¤.", this);
                 continue;
             }
 
             if (tabs[i].page == null)
-                Debug.LogError($"TabsÀÇ Element {i}¿¡ Page°¡ ¿¬°áµÇÁö ¾Ê¾Ò½À´Ï´Ù.", this);
+                Debug.LogError($"[SettingsTabController] Tabsì˜ Element {i}ì— Pageê°€ ì—†ìŠµë‹ˆë‹¤.", this);
 
             tabs[i].button.onClick.AddListener(() => ShowTab(index));
         }
     }
 
-    // ¼³Á¤Ã¢ ¿­ ¶§¸¶´Ù Ã¹¹øÂ° Ã¢ Ç¥½Ã.
+    // ì„¤ì •ì°½ì„ ì—´ ë•Œë§ˆë‹¤ ì²« ë²ˆì§¸ íƒ­
     private void OnEnable() => ShowTab(0);
 
+    // ì„ íƒí•œ íƒ­ë§Œ í‘œì‹œ
     public void ShowTab(int index)
     {
         for (int i = 0; i < tabs.Length; i++)

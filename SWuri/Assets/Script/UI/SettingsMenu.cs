@@ -3,29 +3,23 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// ¼³Á¤ ÆĞ³Î: À½·® / ¸¶ÀÌÅ© / ÇØ»óµµ / ÀüÃ¼È­¸é
-/// - SettingsPanel¿¡ ºÙÀÌ°í Inspector Ä­ 4°³¸¦ Ã¤¿ì¼¼¿ä.
-/// - °¢ UIÀÇ On Value Changed¿¡´Â ¾Æ¹«°Íµµ ¿¬°áÇÏÁö ¸¶¼¼¿ä (½ºÅ©¸³Æ®°¡ ÀÚµ¿ ¿¬°á).
-/// - À½·®°ú ¸¶ÀÌÅ© ¼±ÅÃÀº PlayerPrefs¿¡ ÀúÀå, ÇØ»óµµ/ÀüÃ¼È­¸éÀº Unity°¡ ÀÚµ¿À¸·Î ±â¾ï.
-/// ¡Ø ÇØ»óµµ¿Í ÀüÃ¼È­¸éÀº ¿¡µğÅÍ¿¡¼­´Â ¹Ù²îÁö ¾Ê°í, ºôµåÇÑ °ÔÀÓ¿¡¼­¸¸ Àû¿ëµË´Ï´Ù.
-/// </summary>
+// ì„¤ì •ì°½: ìŒëŸ‰ / ë§ˆì´í¬ / í•´ìƒë„ / ì „ì²´í™”ë©´ (SettingPanelì— ë¶™ì´ê¸°)
 public class SettingsMenu : MonoBehaviour
 {
-    [Header("UI ¿¬°á")]
+    [Header("UI ì—°ê²°")]
     [SerializeField] private Slider volumeSlider;
     [SerializeField] private TMP_Dropdown micDropdown;
     [SerializeField] private TMP_Dropdown resolutionDropdown;
     [SerializeField] private Toggle fullscreenToggle;
 
-    // ÀúÀå Å°
+    // ì €ì¥ í‚¤
     private const string VolumeKey = "MasterVolume";
     private const string MicKey = "MicDevice";
 
-    /// <summary>´Ù¸¥ ½ºÅ©¸³Æ®(À½¼º ÀÎ½Ä µî)¿¡¼­ ¾µ ¼±ÅÃµÈ ¸¶ÀÌÅ© ÀÌ¸§. ""ÀÌ¸é ±âº» ¸¶ÀÌÅ©</summary>
+    // ì„ íƒëœ ë§ˆì´í¬ ì´ë¦„ ("" = ê¸°ë³¸ ë§ˆì´í¬)
     public static string SelectedMicDevice => PlayerPrefs.GetString(MicKey, "");
 
-    // ÇØ»óµµ ÈÄº¸ (16:9). ¸ğ´ÏÅÍº¸´Ù Å« °ÍÀº ÀÚµ¿ Á¦¿Ü
+    // í•´ìƒë„ í›„ë³´ (16:9, ëª¨ë‹ˆí„°ë³´ë‹¤ í° ê²ƒì€ ì œì™¸)
     private static readonly Vector2Int[] ResolutionCandidates =
     {
         new Vector2Int(3840, 2160),
@@ -39,7 +33,7 @@ public class SettingsMenu : MonoBehaviour
     private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
     private string[] micDevices = new string[0];
 
-    // °ÔÀÓÀÌ ½ÃÀÛµÉ ¶§ ÀúÀåµÈ À½·®À» ¹Ù·Î Àû¿ë (¼³Á¤ ÆĞ³ÎÀ» ÇÑ ¹øµµ ¾È ¿­¾îµµ Àû¿ëµÊ)
+    // ê²Œì„ ì‹œì‘ ì‹œ ì €ì¥ëœ ìŒëŸ‰ ì ìš©
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void ApplySavedVolume()
     {
@@ -54,7 +48,7 @@ public class SettingsMenu : MonoBehaviour
         SetupFullscreen();
     }
 
-    // ===== À½·® =====
+    // ===== ìŒëŸ‰ =====
     private void SetupVolume()
     {
         if (volumeSlider == null) return;
@@ -65,6 +59,7 @@ public class SettingsMenu : MonoBehaviour
         volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
     }
 
+    // ìŒëŸ‰ ì ìš© + ì €ì¥
     private void OnVolumeChanged(float value)
     {
         AudioListener.volume = value;
@@ -72,7 +67,7 @@ public class SettingsMenu : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    // ===== ¸¶ÀÌÅ© =====
+    // ===== ë§ˆì´í¬ =====
     private void SetupMic()
     {
         if (micDropdown == null) return;
@@ -80,6 +75,7 @@ public class SettingsMenu : MonoBehaviour
         micDevices = Microphone.devices;
         micDropdown.ClearOptions();
 
+        // ë§ˆì´í¬ ì—†ìŒ
         if (micDevices.Length == 0)
         {
             micDropdown.AddOptions(new List<string> { "No Microphone" });
@@ -89,7 +85,7 @@ public class SettingsMenu : MonoBehaviour
 
         micDropdown.AddOptions(new List<string>(micDevices));
 
-        // ÀúÀåµÈ ¸¶ÀÌÅ©°¡ ¾ÆÁ÷ ¿¬°áµÇ¾î ÀÖÀ¸¸é ±×°ÍÀ», ¾Æ´Ï¸é Ã¹ ¹øÂ° ¸¶ÀÌÅ© ¼±ÅÃ
+        // ì €ì¥ëœ ë§ˆì´í¬ê°€ ìˆìœ¼ë©´ ì„ íƒ, ì—†ìœ¼ë©´ ì²« ë²ˆì§¸
         int index = System.Array.IndexOf(micDevices, PlayerPrefs.GetString(MicKey, ""));
         if (index < 0) index = 0;
 
@@ -100,13 +96,14 @@ public class SettingsMenu : MonoBehaviour
         micDropdown.onValueChanged.AddListener(SaveMic);
     }
 
+    // ë§ˆì´í¬ ì €ì¥
     private void SaveMic(int index)
     {
         PlayerPrefs.SetString(MicKey, micDevices[index]);
         PlayerPrefs.Save();
     }
 
-    // ===== ÇØ»óµµ =====
+    // ===== í•´ìƒë„ =====
     private void SetupResolution()
     {
         if (resolutionDropdown == null) return;
@@ -114,6 +111,7 @@ public class SettingsMenu : MonoBehaviour
         int maxW = Display.main.systemWidth;
         int maxH = Display.main.systemHeight;
 
+        // ëª¨ë‹ˆí„°ì— ë§ëŠ” í•´ìƒë„ë§Œ ëª©ë¡ì— ì¶”ê°€
         resolutions.Clear();
         foreach (Vector2Int r in ResolutionCandidates)
         {
@@ -127,7 +125,7 @@ public class SettingsMenu : MonoBehaviour
         resolutionDropdown.ClearOptions();
         resolutionDropdown.AddOptions(options);
 
-        // ÇöÀç ÇØ»óµµ¿Í °°°Å³ª, ±×º¸´Ù ÀÛÀº °Í Áß °¡Àå Å« Ç×¸ñ Ç¥½Ã
+        // í˜„ì¬ í•´ìƒë„ì™€ ê°™ê±°ë‚˜ ê·¸ë³´ë‹¤ ì‘ì€ ê²ƒ ì¤‘ ê°€ì¥ í° í•­ëª© ì„ íƒ
         int current = resolutions.Count - 1;
         for (int i = 0; i < resolutions.Count; i++)
         {
@@ -139,13 +137,14 @@ public class SettingsMenu : MonoBehaviour
         resolutionDropdown.onValueChanged.AddListener(OnResolutionChanged);
     }
 
+    // í•´ìƒë„ ì ìš©
     private void OnResolutionChanged(int index)
     {
         Vector2Int r = resolutions[index];
         Screen.SetResolution(r.x, r.y, Screen.fullScreenMode);
     }
 
-    // ===== ÀüÃ¼È­¸é =====
+    // ===== ì „ì²´í™”ë©´ =====
     private void SetupFullscreen()
     {
         if (fullscreenToggle == null) return;
@@ -154,6 +153,7 @@ public class SettingsMenu : MonoBehaviour
         fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
     }
 
+    // ì „ì²´í™”ë©´ / ì°½ ëª¨ë“œ ì „í™˜
     private void OnFullscreenChanged(bool isOn)
     {
         FullScreenMode mode = isOn ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
