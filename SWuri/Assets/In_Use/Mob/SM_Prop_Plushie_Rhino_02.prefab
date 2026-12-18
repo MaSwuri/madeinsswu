@@ -84,7 +84,7 @@ PrefabInstance:
       addedObject: {fileID: 2472113937270015332}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7d7c4f2a60a8849d3bd19dafc36e02c2, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 706763904979991055}
+      addedObject: {fileID: 2814846168157234881}
   m_SourcePrefab: {fileID: 100100000, guid: 7d7c4f2a60a8849d3bd19dafc36e02c2, type: 3}
 --- !u!1 &3677887127870763619 stripped
 GameObject:
@@ -136,7 +136,7 @@ CapsuleCollider:
   m_Height: 0.41070107
   m_Direction: 1
   m_Center: {x: 0.00000011921628, y: 0.19198595, z: -0.00000046427144}
---- !u!114 &706763904979991055
+--- !u!114 &2814846168157234881
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -145,14 +145,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 3677887127870763619}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0b75bcc8598c43138bedd4dbae353f8, type: 3}
+  m_Script: {fileID: 11500000, guid: 261d0395c12d445a5b467271e39e4d13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   maxHp: 3
-  moveSpeed: 3
+  moveSpeed: 1.5
   attackRange: 1.5
   attackCooldown: 1.5
   attackDamage: 1
+  targetRadius: 0.5
   idleState: idle
   walkState: walk
   attackState: gesture-negative

@@ -2385,7 +2385,7 @@ MonoBehaviour:
   - {fileID: 246914039}
   - {fileID: 1027116262}
   - {fileID: 332763274}
-  spawnAroundPlayer: 1
+  spawnAroundPlayer: 0
   arcAngle: 90
   minDistance: 10
   maxDistance: 16
@@ -2591,7 +2591,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: 5e0a49f9dd868474c951d79e686ca586, type: 2}
+  m_NavMeshData: {fileID: 0}
   m_BuildHeightMesh: 0
 --- !u!4 &1164474105
 Transform:

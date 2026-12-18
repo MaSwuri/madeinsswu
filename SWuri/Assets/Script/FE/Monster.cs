@@ -13,6 +13,9 @@ public class Monster : MonoBehaviour
     public float attackCooldown = 1.5f;
     public int attackDamage = 1;
 
+    [Header("공격 대상: 플레이어")]
+    public float targetRadius = 0.5f;     // 플레이어 몸 반지름 (몬스터가 너무 파고들면 키우기)
+
     [Header("애니메이션 상태 이름 (Animator 창의 상태 이름과 똑같이)")]
     public string idleState = "idle";
     public string walkState = "walk";
@@ -52,6 +55,7 @@ public class Monster : MonoBehaviour
     float bobOffset;
     float lastSway;
     bool inAttackMode;
+    float stuckTime;
     float approachAngle;
     Vector3 approachDir = Vector3.forward;
 
@@ -68,9 +72,7 @@ public class Monster : MonoBehaviour
         anim = GetComponentInChildren<Animator>();
         if (anim != null) anim.applyRootMotion = false;
 
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null) target = player.transform;
-        else Debug.LogWarning("[Monster] Tag가 'Player'인 오브젝트가 없어요.");
+        FindTarget();
 
         approachAngle = Random.Range(-approachSpread, approachSpread); // 각자 다른 자리로 다가오기
         if (target != null)
@@ -85,10 +87,22 @@ public class Monster : MonoBehaviour
     void SetupAgent()
     {
         // 소환된 자리에서 가장 가까운 NavMesh 위로 옮기기
+        Rigidbody rb0 = GetComponent<Rigidbody>();
+        if (rb0 != null) { rb0.isKinematic = true; rb0.useGravity = false; }
+
         if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
+        {
             transform.position = hit.position;
+        }
         else
-            Debug.LogWarning($"[Monster] {name} 근처에 NavMesh가 없어요. NavMesh를 Bake했는지, 소환 위치가 길 위인지 확인하세요.");
+        {
+            // NavMesh가 없으면 길찾기 없이 직진 모드로 (제자리에 멈추지 않게)
+            Debug.LogWarning($"[Monster] {name} 근처에 NavMesh가 없어서 직진 모드로 움직여요. NavMesh를 다시 Bake하면 길찾기를 써요.");
+            NavMeshAgent a = GetComponent<NavMeshAgent>();
+            if (a != null) a.enabled = false;
+            agent = null;
+            return;
+        }
 
         // Rigidbody가 있으면 NavMesh와 서로 위치를 당겨서 떨림 → 물리 끄기
         Rigidbody rb = GetComponent<Rigidbody>();
@@ -111,7 +125,9 @@ public class Monster : MonoBehaviour
 
     void Update()
     {
-        if (dead || target == null || agent == null || !agent.isOnNavMesh) return;
+        if (dead) return;
+        if (target == null) { FindTarget(); if (target == null) return; }
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) { FallbackUpdate(); return; }
 
         // 날아다니는 몬스터는 높이를 둥실둥실
         if (flying)
@@ -120,7 +136,7 @@ public class Monster : MonoBehaviour
         Vector3 toPlayer = target.position - transform.position;
         toPlayer.y = 0f;
         float dist = toPlayer.magnitude;
-        float reach = attackRange + bodyRadius; // 큰 몬스터는 몸집만큼 멀리서 공격
+        float reach = attackRange + bodyRadius + targetRadius; // 내 몸집 + 대상 몸집만큼 떨어져서 공격
 
         // 공격 상태 전환에 여유를 둬서 '멈췄다 갔다'를 반복하며 떨지 않게
         if (!inAttackMode && dist <= reach) inAttackMode = true;
@@ -134,9 +150,18 @@ public class Monster : MonoBehaviour
             agent.isStopped = attacking;
             if (!attacking && Time.time >= nextRepath)
             {
-                agent.SetDestination(ApproachPoint());
+                bool ok = agent.SetDestination(ApproachPoint());
                 nextRepath = Time.time + 0.25f;
+                if (!ok) { SwitchToDirectMode("플레이어까지 가는 길이 없어요"); return; }
             }
+
+            // 길찾기로 못 움직이고 2초 넘게 제자리면 직진 모드로 전환
+            if (!attacking && !agent.pathPending && agent.velocity.sqrMagnitude < 0.01f)
+            {
+                stuckTime += Time.deltaTime;
+                if (stuckTime > 2f) { SwitchToDirectMode("길찾기로 움직이지 못해요"); return; }
+            }
+            else stuckTime = 0f;
 
             // S자로 좌우 흔들며 이동
             if (wiggle && swayAmount > 0f && agent.velocity.sqrMagnitude > 0.1f)
@@ -170,7 +195,7 @@ public class Monster : MonoBehaviour
             {
                 lastAttackTime = Time.time;
                 Play(attackState, true);
-                // 플레이어 스크립트에 TakeDamage(int) 함수가 있으면 호출됨 (없어도 에러 안 남)
+                // 플레이어의 TakeDamage(int)를 호출 (PlayerHealth) (없어도 에러 안 남)
                 target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
             }
             else if (!attacking)
@@ -185,9 +210,82 @@ public class Monster : MonoBehaviour
     {
         // 기준: 플레이어에서 '이 몬스터가 처음 나타난 쪽' 방향 (정면 계산에 의존하지 않음)
         Vector3 dir = Quaternion.Euler(0f, approachAngle, 0f) * approachDir;
-        Vector3 p = target.position + dir * (attackRange + bodyRadius) * 0.8f;
-        if (NavMesh.SamplePosition(p, out NavMeshHit hit, 3f, NavMesh.AllAreas)) return hit.position;
+        Vector3 p = target.position + dir * (attackRange + bodyRadius + targetRadius) * 0.8f;
+        if (NavMesh.SamplePosition(p, out NavMeshHit hit, 8f, NavMesh.AllAreas)) return hit.position;
+        // 플레이어가 보트/물 위처럼 NavMesh 밖에 있으면, 가장 가까운 길 위 지점으로
+        if (NavMesh.SamplePosition(target.position, out NavMeshHit hit2, 20f, NavMesh.AllAreas)) return hit2.position;
         return target.position;
+    }
+
+    // 길찾기를 끄고 플레이어에게 직진하는 모드로 전환
+    void SwitchToDirectMode(string reason)
+    {
+        Debug.Log($"[Monster] {name}: {reason} → 직진 모드로 전환");
+        if (agent != null) agent.enabled = false;
+        agent = null;
+        stuckTime = 0f;
+    }
+
+    // 공격 대상 찾기: Player 태그 → 이름이 Player인 오브젝트 → 메인 카메라
+    void FindTarget()
+    {
+        GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (p == null) p = GameObject.Find("Player");
+        if (p != null) { target = p.transform; return; }
+        if (Camera.main != null) { target = Camera.main.transform; return; }
+        if (!warnedNoTarget)
+        {
+            Debug.LogWarning("[Monster] 공격할 Player를 못 찾았어요. Player 오브젝트의 Tag를 'Player'로 해주세요.");
+            warnedNoTarget = true;
+        }
+    }
+    bool warnedNoTarget;
+
+    // NavMesh가 없을 때: 플레이어 쪽으로 직진 + 지형 높이 따라가기
+    void FallbackUpdate()
+    {
+        Vector3 toT = target.position - transform.position; toT.y = 0f;
+        float dist = toT.magnitude;
+        float reach = attackRange + bodyRadius + targetRadius;
+        bool attacking = Time.time - lastAttackTime < attackAnimTime;
+        TurnTowards(toT, 6f);
+
+        if (dist > reach)
+        {
+            if (!attacking)
+            {
+                transform.position += toT.normalized * moveSpeed * Time.deltaTime;
+                SnapToGround();
+                Play(walkState);
+            }
+        }
+        else if (Time.time - lastAttackTime >= attackCooldown)
+        {
+            lastAttackTime = Time.time;
+            Play(attackState, true);
+            target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
+        }
+        else if (!attacking)
+        {
+            Play(idleState);
+        }
+        if (flying) SnapToGround();
+    }
+
+    void SnapToGround()
+    {
+        Vector3 origin = transform.position + Vector3.up * 3f;
+        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 20f, ~0, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (RaycastHit h in hits)
+        {
+            if (h.collider.GetComponentInParent<Monster>() != null) continue;
+            if (target != null && h.collider.transform.IsChildOf(target.root)) continue;
+            Vector3 p = transform.position;
+            p.y = h.point.y + (flying ? flyHeight + Mathf.Sin(Time.time * bobSpeed + bobOffset) * bobAmount : 0f);
+            transform.position = p;
+            return;
+        }
     }
 
     void TurnTowards(Vector3 dir, float speed)
