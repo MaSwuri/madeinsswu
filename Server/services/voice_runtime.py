@@ -17,6 +17,7 @@ import time
 
 from . import partial_vosk
 from .cast_service import CastService
+from .stt import STT_ENGINE
 
 MAX_CONCURRENT = 1
 
@@ -48,11 +49,11 @@ async def startup() -> None:
     t_all = time.perf_counter()
 
     # [1/2] Whisper 판정 모델. 수 초 걸리는 동기 작업이므로 별도 스레드에서 실행한다
-    log.info("[1/2] Whisper 판정 모델 로딩 중... (처음 실행이면 자동으로 내려받습니다)")
+    log.info("[1/2] 판정 STT 모델(%s) 로딩 중... (whisper 는 처음 실행이면 자동으로 내려받습니다)", STT_ENGINE)
     t0 = time.perf_counter()
     service = await asyncio.to_thread(CastService)
     sem = asyncio.Semaphore(MAX_CONCURRENT)
-    log.info("[1/2] Whisper 판정 모델 준비 완료: %.2f초", time.perf_counter() - t0)
+    log.info("[1/2] 판정 STT 모델(%s) 준비 완료: %.2f초", STT_ENGINE, time.perf_counter() - t0)
 
     # [2/2] Vosk 실시간 자막 모델 (Whisper 가 끝난 뒤 차례로 불러온다)
     if PARTIAL_ENGINE == "vosk":
@@ -73,7 +74,7 @@ async def startup() -> None:
             t_warm = time.perf_counter() - t1
 
         if vosk_model is None:
-            log.warning("[2/2] Vosk 모델을 쓸 수 없어 실시간 자막을 끕니다 (%.2f초). 판정(Whisper)은 정상 동작합니다.",
+            log.warning("[2/2] Vosk 모델을 쓸 수 없어 실시간 자막을 끕니다 (%.2f초). 판정은 정상 동작합니다.",
                         time.perf_counter() - t0)
         else:
             log.info("[2/2] Vosk 실시간 자막 모델 준비 완료: %.2f초 (불러오기%s %.2f초 + 준비 실행 %.2f초)",

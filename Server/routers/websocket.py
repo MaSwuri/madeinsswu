@@ -69,12 +69,14 @@ async def receive_skill_list(websocket: WebSocket, header: dict, current: dict |
         log.warning("[%s] 비슷한 스킬 이름: %s", where, w)
 
     # 새 스펠 목록에 맞는 Whisper 생성 길이 제한을 미리 계산해 둔다 (판정 때는 저장된 값을 쓴다)
+    # SenseVoice 는 제한이 없으므로(limit 이 None) 로그를 남기지 않는다
     if voice_runtime.service is not None:
         try:
             lim = voice_runtime.service.token_limit(skills)
-            log.info("[%s] 생성 길이 제한 %d (가장 긴 이름 \"%s\" %d토큰, %s)", where, lim.limit,
-                     lim.longest, lim.longest_tokens,
-                     "이전 계산 재사용" if lim.cached else f"계산 {lim.elapsed_ms:.1f}ms")
+            if lim.limit is not None:
+                log.info("[%s] 생성 길이 제한 %d (가장 긴 이름 \"%s\" %d토큰, %s)", where, lim.limit,
+                         lim.longest, lim.longest_tokens,
+                         "이전 계산 재사용" if lim.cached else f"계산 {lim.elapsed_ms:.1f}ms")
         except Exception:
             log.exception("[%s] 생성 길이 제한 계산 실패 (판정 때 다시 계산)", where)
 
@@ -159,7 +161,7 @@ async def voice_streaming(websocket: WebSocket):
                 "text_roman": romanize.to_roman(text),
                 "audio_sec": round(audio_sec, 2),
                 "elapsed_ms": ms,
-                "engine": "whisper",
+                "engine": voice_runtime.service.stt.engine,   # 판정용 모델로 받아쓴 중간 자막 ("whisper" / "sensevoice")
             })
         except Exception:
             pass   # 그 사이 연결이 끊긴 경우

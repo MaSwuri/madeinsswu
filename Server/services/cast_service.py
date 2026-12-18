@@ -12,7 +12,7 @@ import numpy as np
 
 from . import skill_matcher as sm
 from .audio_analysis import TARGET_SR, analyze_array, decode_wav
-from .stt import COMPUTE_TYPE, CPU_THREADS, DEVICE, MODEL_SIZE, SpeechRecognizer, SttResult, TokenLimit
+from .stt import SttResult, TokenLimit, create_recognizer
 
 log = logging.getLogger("voice")
 
@@ -23,6 +23,7 @@ log = logging.getLogger("voice")
 PROTOCOL_VERSION = 1
 
 # 이 값을 넘으면 "음성이 아니다"로 보고 버린다 (잡음에 대한 Whisper 환각 방어)
+# SenseVoice 는 no_speech 를 0.0 / 1.0 으로만 준다 (stt.SenseVoiceRecognizer 참고)
 MAX_NO_SPEECH_PROB = 0.6
 
 # 입력 길이 제한. 스킬명만 외치는 방식이므로 길 필요가 없다.
@@ -80,13 +81,13 @@ class CastService:
     def __init__(self, warmup: bool = True):
         # 단계별 시간을 로그로 남긴다 (voice_runtime.startup 의 [1/2] 안에서 찍힘)
         t0 = time.perf_counter()
-        self.stt = SpeechRecognizer()   # 힌트(initial_prompt)는 요청마다 이 연결의 스킬 목록으로 넘긴다
-        log.info("  Whisper 모델 불러오기 (%s, %s, %s, 스레드 %d): %.2f초 (처음 실행이면 내려받기 포함)",
-                 MODEL_SIZE, DEVICE, COMPUTE_TYPE, CPU_THREADS, time.perf_counter() - t0)
+        self.stt = create_recognizer()   # 엔진은 stt.STT_ENGINE. 힌트(initial_prompt)는 요청마다 이 연결의 스킬 목록으로 넘긴다
+        log.info("  STT 모델 불러오기 [%s]: %.2f초 (처음 실행이면 내려받기 포함)",
+                 self.stt.describe(), time.perf_counter() - t0)
         if warmup:
             t1 = time.perf_counter()
             self.stt.warmup()
-            log.info("  Whisper 준비 실행: %.2f초", time.perf_counter() - t1)
+            log.info("  STT 준비 실행: %.2f초", time.perf_counter() - t1)
             t2 = time.perf_counter()
             self._warmup_analysis()
             log.info("  음향 분석(librosa) 준비 실행: %.2f초", time.perf_counter() - t2)
@@ -152,7 +153,8 @@ class CastService:
         stt = self.stt.transcribe(audio, initial_prompt=sm.build_initial_prompt(skills),
                                   max_new_tokens=lim.limit)
         # 생성 토큰 수: 서버 로그에 남기고, 응답의 stt.tokens / stt.token_limit 에도 넣는다
-        log.info("  [STT] %s 생성 토큰 %d/%d (%dms)", request_id or "-", stt.tokens, lim.limit,
+        log.info("  [STT] %s %s 토큰 %d/%s (%dms)", request_id or "-", stt.engine, stt.tokens,
+                 "제한 없음" if lim.limit is None else lim.limit,
                  round((time.perf_counter() - t1) * 1000))
 
         # ③ 음향 분석 (같은 배열 사용)
@@ -184,6 +186,7 @@ class CastService:
                 "no_speech": round(stt.no_speech, 3),
                 "tokens": stt.tokens,             # 실제로 생성한 토큰 수
                 "token_limit": stt.token_limit,   # 적용한 생성 길이 제한. tokens 가 이 값에 닿으면 지어낸 글자일 가능성이 높다
+                "engine": stt.engine,             # "whisper" / "sensevoice"
             },
             "audio": audio_stats if (success or INCLUDE_AUDIO_ON_REJECT) else None,
             "timing_ms": {
