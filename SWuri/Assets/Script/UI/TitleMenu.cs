@@ -3,43 +3,37 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-/// <summary>
-/// Å¸ÀÌÆ² È­¸é ¹öÆ° ±â´É: µµ°¨, ¼³Á¤, ÆĞ³Î ´İ±â, Á¾·á
-/// (½ÃÀÛÇÏ±â ¹öÆ°Àº GameStartTransition.StartGame()¿¡ ¿¬°á)
-/// </summary>
+// íƒ€ì´í‹€ í™”ë©´: íŒì—…ì´ ì—´ë¦¬ë©´ íƒ€ì´í‹€ ìˆ¨ê¹€, ì¢…ë£Œ ë²„íŠ¼
 public class TitleMenu : MonoBehaviour
 {
-    [Header("ÆĞ³Î (Ã³À½¿£ ´İÈù »óÅÂ·Î ½ÃÀÛ)")]
-    [SerializeField] private GameObject codexPanel;     // µµ°¨
-    [SerializeField] private GameObject settingsPanel;  // ¼³Á¤
+    [Header("íŒì—…ì´ ì—´ë¦¬ë©´ ìˆ¨ê¸¸ ëŒ€ìƒ")]
+    [SerializeField] private GameObject titleLogo;
+    [SerializeField] private GameObject mainMenu;
 
-    [Header("ÆĞ³ÎÀÌ ¿­¸®¸é ¼û±æ ´ë»ó")]                    // ¡Ú
-    [SerializeField] private GameObject titleLogo;      // ¡Ú
-    [SerializeField] private GameObject mainMenu;       // ¡Ú
+    private UIManager ui;
 
+    // íŒì—… ì´ë²¤íŠ¸ êµ¬ë…
     private void Start()
     {
-        HideAllPanels();   // ¡Ú ½ÃÀÛÇÒ ¶§´Â ÆĞ³Î¸¸ ´İ°í Å¸ÀÌÆ²Àº °Çµå¸®Áö ¾ÊÀ½
+        ui = UIManager.Instance;
+        if (ui == null)
+        {
+            Debug.LogError("[TitleMenu] Managers í”„ë¦¬íŒ¹ì´ ì—†ìŠµë‹ˆë‹¤.", this);
+            return;
+        }
+        ui.PanelOpened += OnPanelOpened;
+        ui.PanelClosed += OnPanelClosed;
     }
 
-    // ===== ¹öÆ° OnClick¿¡ ¿¬°áÇÒ ÇÔ¼ö =====
-
-    public void OnClickCodex()
+    // êµ¬ë… í•´ì œ (UIManagerëŠ” ì”¬ì´ ë°”ë€Œì–´ë„ ë‚¨ìŒ)
+    private void OnDestroy()
     {
-        OpenPanel(codexPanel);
+        if (ui == null) return;
+        ui.PanelOpened -= OnPanelOpened;
+        ui.PanelClosed -= OnPanelClosed;
     }
 
-    public void OnClickSettings()
-    {
-        OpenPanel(settingsPanel);
-    }
-
-    public void OnClickClosePanel()
-    {
-        HideAllPanels();
-        SetTitleVisible(true);   // ¡Ú ´İÀ¸¸é Å¸ÀÌÆ²¡¤¸Ş´º º¹±¸
-    }
-
+    // QUIT ë²„íŠ¼
     public void OnClickQuit()
     {
 #if UNITY_EDITOR
@@ -49,22 +43,10 @@ public class TitleMenu : MonoBehaviour
 #endif
     }
 
-    // ===== ³»ºÎ Ã³¸® =====
+    private void OnPanelOpened(PanelType type) => SetTitleVisible(false);
+    private void OnPanelClosed() => SetTitleVisible(true);
 
-    private void OpenPanel(GameObject panel)
-    {
-        HideAllPanels();
-        SetTitleVisible(false);   // ¡Ú ¿­¸é Å¸ÀÌÆ²¡¤¸Ş´º ¼û±è
-        if (panel != null) panel.SetActive(true);
-    }
-
-    private void HideAllPanels()
-    {
-        if (codexPanel != null) codexPanel.SetActive(false);
-        if (settingsPanel != null) settingsPanel.SetActive(false);
-    }
-
-    // ¡Ú Ãß°¡
+    // íƒ€ì´í‹€ ë¡œê³ Â·ë©”ë‰´ í‘œì‹œ/ìˆ¨ê¹€
     private void SetTitleVisible(bool visible)
     {
         if (titleLogo != null) titleLogo.SetActive(visible);
