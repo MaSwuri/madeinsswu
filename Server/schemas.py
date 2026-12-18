@@ -52,6 +52,7 @@ class SettingsData(BaseModel):
     is_muted: bool
     is_windowed: bool
     resolution_op: str
+    mic_device: str = ""
     model_config = ConfigDict(from_attributes=True)
 
 class GetSettingsResponse(APIResponse[SettingsData]):
@@ -64,6 +65,7 @@ class SettingsUpdate(BaseModel):
     is_muted: Optional[bool] = None
     is_windowed: Optional[bool] = None
     resolution_op: Optional[str] = None
+    mic_device: Optional[str] = None
 
 
 # ============= [3] Game Save =============
@@ -115,8 +117,15 @@ class ExitGameResponse(APIResponse[ExitGameData]):
 class SpellSchema(BaseModel):
     spell_id: str
     spell_name: str
-    unlock_stage: int
-    required_score: int
+    category: str = "Normal"
+    voice_command: str
+    voice_aliases: List[str] = []
+    damage: int = 0
+    cooldown: float = 0.35
+    icon_key: Optional[str] = None
+    projectile_key: Optional[str] = None
+    unlock_stage: int = 1
+    required_score: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 
