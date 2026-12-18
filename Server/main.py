@@ -4,7 +4,7 @@ import secrets
 from datetime import datetime
 from typing import Any, Optional
 
-from fastapi import FastAPI, Depends, Header, WebSocket, WebSocketDisconnect, status
+from fastapi import FastAPI, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
@@ -24,6 +24,7 @@ from database import Base, engine
 from models import GameSession, Settings, SaveData, Spell, Skin
 from exceptions import NotFoundError, UnauthorizedError, BadRequestError, AppException
 from handlers import app_exception_handler, validation_exception_handler, global_exception_handler
+from routers.voice_ws import router as voice_cast_router
 
 # 1. DB 테이블 자동 생성
 Base.metadata.create_all(bind=engine)
@@ -38,6 +39,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Magic Spell Game Backend", lifespan=lifespan)
 
 app.include_router(voice_router)
+app.include_router(voice_cast_router)
 
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)

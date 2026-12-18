@@ -30,7 +30,7 @@ log = logging.getLogger("voice.stt")
 # 환경 변수 STT_ENGINE 이 있으면 그 값을 쓴다. 코드를 고치지 않고 바꿔 볼 수 있다.
 #   Windows (cmd)        : set STT_ENGINE=sensevoice
 #   Windows (PowerShell) : $env:STT_ENGINE = "sensevoice"
-STT_ENGINE = os.environ.get("STT_ENGINE", "whisper").strip().lower()
+STT_ENGINE = os.environ.get("STT_ENGINE", "sensevoice").strip().lower()
 
 # 두 엔진 공통
 LANGUAGE = "ko"

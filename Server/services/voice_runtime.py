@@ -25,7 +25,7 @@ MAX_CONCURRENT = 1
 #   "vosk"    : Vosk 로 조각마다 이어서 받아쓴다. Whisper(판정)와 모델을 나눠 쓰지 않는다.
 #   "whisper" : 기존 방식. 판정용 Whisper 모델로 PARTIAL_INTERVAL_SEC 마다 처음부터 다시 받아쓴다.
 #   "off"     : 실시간 자막을 보내지 않는다.
-PARTIAL_ENGINE = "vosk"
+PARTIAL_ENGINE = "off"
 
 log = logging.getLogger("voice")
 
