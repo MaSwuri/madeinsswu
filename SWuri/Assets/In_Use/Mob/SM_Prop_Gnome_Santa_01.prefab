@@ -158,7 +158,7 @@ MonoBehaviour:
   attackState: gesture-negative
   attackAnimTime: 0.8
   flying: 1
-  flyHeight: 3
+  flyHeight: 2.5
   bobAmount: 0.25
   bobSpeed: 3
   wiggle: 0
