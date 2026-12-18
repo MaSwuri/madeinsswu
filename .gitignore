@@ -116,6 +116,18 @@ Client/[Uu]ser[Ss]ettings/
 Client/[Mm]emoryCaptures/
 Client/[Rr]ecordings/
 
+# Unity project in SWuri/
+SWuri/[Ll]ibrary/
+SWuri/[Tt]emp/
+SWuri/[Oo]bj/
+SWuri/[Bb]uild/
+SWuri/[Bb]uilds/
+SWuri/[Ll]ogs/
+SWuri/[Uu]ser[Ss]ettings/
+SWuri/[Mm]emoryCaptures/
+SWuri/[Rr]ecordings/
+SWuri/*_BurstDebugInformation_DoNotShip/
+
 # Python
 .venv/
 venv/
@@ -129,6 +141,8 @@ __pycache__/
 *.wav.meta
 !Client/Assets/Sounds/**/*.wav
 !Client/Assets/Sounds/**/*.wav.meta
+!SWuri/Assets/Sounds/**/*.wav
+!SWuri/Assets/Sounds/**/*.wav.meta
 
 # Server
 Server/build/
