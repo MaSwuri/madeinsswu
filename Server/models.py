@@ -59,17 +59,10 @@ class SaveData(Base):
 class Spell(Base):
     __tablename__ = "spells"
 
-    spell_id = Column(String(50), primary_key=True)           # 예: "fireball"
-    spell_name = Column(String(100), nullable=False)          # UI 표시명 (SkillData.skillName)
-    category = Column(String(20), nullable=False, default="Normal")  # Normal | Fire | Nature | Water
-    voice_command = Column(String(100), nullable=False)       # 대표 주문 (SkillData.voiceCommand)
-    voice_aliases = Column(JSON, default=list)                # 오인식·동의어 목록 (예: ["파이어 볼", "화염구"])
-    damage = Column(Integer, default=0)                       # 공격력 (SkillData.freeText / DMG 표시)
-    cooldown = Column(Float, default=0.35)                    # 쿨타임
-    icon_key = Column(String(100), nullable=True)             # Unity Sprite 매핑 키
-    projectile_key = Column(String(100), nullable=True)       # 발사 이펙트 프리팹 키
-    unlock_stage = Column(Integer, default=1)
-    required_score = Column(Integer, default=0)
+    spell_id = Column(String(50), primary_key=True)  # 예: "fireball"
+    spell_name = Column(String(100), nullable=False)  # 예: "화염구"
+    unlock_stage = Column(Integer, default=1)  # 해금 조건: 필요 스테이지
+    required_score = Column(Integer, default=0)  # 해금 조건: 필요 점수
 
 
 class Skin(Base):

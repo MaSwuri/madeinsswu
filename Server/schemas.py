@@ -117,15 +117,8 @@ class ExitGameResponse(APIResponse[ExitGameData]):
 class SpellSchema(BaseModel):
     spell_id: str
     spell_name: str
-    category: str = "Normal"
-    voice_command: str
-    voice_aliases: List[str] = []
-    damage: int = 0
-    cooldown: float = 0.35
-    icon_key: Optional[str] = None
-    projectile_key: Optional[str] = None
-    unlock_stage: int = 1
-    required_score: int = 0
+    unlock_stage: int
+    required_score: int
 
     model_config = ConfigDict(from_attributes=True)
 

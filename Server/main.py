@@ -19,6 +19,7 @@ from models import GameSession, Settings, SaveData, Spell, Skin
 from exceptions import NotFoundError, UnauthorizedError, AppException
 from handlers import app_exception_handler, validation_exception_handler, global_exception_handler
 from routers.websocket import router as voice_router
+from routers.voice_ws import router as voice_cast_router
 from services import voice_runtime
 
 # 음성 판정 로그(INFO)를 콘솔에 출력한다
@@ -36,13 +37,6 @@ def seed_spells():
             Spell(
                 spell_id="fireball",
                 spell_name="Fireball",
-                category="Fire",
-                voice_command="파이어볼",
-                voice_aliases=["파이어 볼", "화염구", "fireball"],
-                damage=25,
-                cooldown=0.35,
-                icon_key="Icons/fireball",
-                projectile_key="VFX/Fireball",
                 unlock_stage=1,
                 required_score=0,
             ),
@@ -68,6 +62,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Magic Spell Game Backend", lifespan=lifespan)
 
 app.include_router(voice_router)
+app.include_router(voice_cast_router)
 
 app.add_exception_handler(AppException, app_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
