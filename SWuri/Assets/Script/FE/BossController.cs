@@ -218,7 +218,7 @@ public class BossController : MonoBehaviour
         else
         {
             PlayerHealth hp = player.GetComponentInParent<PlayerHealth>();
-            if (hp != null) hp.TakeDamage(attackDamage);
+            if (hp != null) hp.TakeDamage(Mathf.RoundToInt(attackDamage));
         }
     }
 

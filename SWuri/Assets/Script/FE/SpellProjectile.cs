@@ -74,7 +74,7 @@ public class SpellProjectile : MonoBehaviour
                 PlayerHealth player = hit.collider.GetComponentInParent<PlayerHealth>();
                 if (player != null)
                 {
-                    player.TakeDamage(damage);
+                    player.TakeDamage(Mathf.RoundToInt(damage));
                     Destroy(gameObject);
                     return;
                 }
