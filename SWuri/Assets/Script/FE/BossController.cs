@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
 public class BossController : MonoBehaviour
@@ -9,6 +11,12 @@ public class BossController : MonoBehaviour
     public float maxHp = 200f;
     public float currentHp;
     public bool showHpBar = true;
+
+    [Header("HP바 UI")]
+    public RectTransform hpFill;        // 줄어들 주황 바 (Image가 붙은 오브젝트)
+    public GameObject hpBarRoot;        // HP바 전체 (보스가 죽으면 숨김, 비워도 됨)
+    public TMP_Text hpText;             // "200 / 200" 글자 (비워도 됨)
+    public float hpBarSmooth = 8f;      // 바가 줄어드는 부드러움 (클수록 빠름)
 
     [Header("추적 및 이동 (경사/중력 지원)")]
     public Transform player;
@@ -51,6 +59,11 @@ public class BossController : MonoBehaviour
     private Vector3 originalScale;
     private Coroutine hitFlashCoroutine;
 
+    private Image hpFillImage;
+    private float hpFillFullWidth;
+    private Vector2 hpFillStartPos;
+    private float shownRatio = 1f;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -66,11 +79,48 @@ public class BossController : MonoBehaviour
             GameObject p = GameObject.FindGameObjectWithTag("Player");
             if (p != null) player = p.transform;
         }
+
+        if (hpFill != null)
+        {
+            hpFillImage = hpFill.GetComponent<Image>();
+            hpFillFullWidth = hpFill.sizeDelta.x;
+            hpFillStartPos = hpFill.anchoredPosition;
+            if (hpBarRoot != null) hpBarRoot.SetActive(showHpBar);
+        }
+        UpdateHpBar(true);
+    }
+
+    // HP바 갱신: Image Type이 Filled면 Fill Amount로, 아니면 폭을 줄여서 (둥근 끝 유지, 왼쪽 끝 고정)
+    void UpdateHpBar(bool instant)
+    {
+        float target = maxHp > 0f ? currentHp / maxHp : 0f;
+        shownRatio = instant ? target : Mathf.Lerp(shownRatio, target, hpBarSmooth * Time.deltaTime);
+
+        if (hpFill != null)
+        {
+            if (hpFillImage != null && hpFillImage.type == Image.Type.Filled)
+            {
+                hpFillImage.fillAmount = shownRatio;
+            }
+            else
+            {
+                float w = hpFillFullWidth * shownRatio;
+                hpFill.sizeDelta = new Vector2(w, hpFill.sizeDelta.y);
+                // 피벗 위치와 상관없이 왼쪽 끝이 제자리에 있도록 보정
+                float shift = (hpFillFullWidth - w) * hpFill.pivot.x;
+                hpFill.anchoredPosition = new Vector2(hpFillStartPos.x - shift, hpFillStartPos.y);
+                hpFill.gameObject.SetActive(w > 0.5f);
+            }
+        }
+
+        if (hpText != null)
+            hpText.text = $"{Mathf.CeilToInt(currentHp)} / {Mathf.CeilToInt(maxHp)}";
     }
 
     void Update()
     {
         if (isDead) return;
+        UpdateHpBar(false);
 
         // 경사면·바닥 밀착 중력 처리 (내리막에서 통통 튀는 현상 방지)
         if (controller.isGrounded)
@@ -199,6 +249,8 @@ public class BossController : MonoBehaviour
     {
         isDead = true;
         Debug.Log("보스 처치!");
+        UpdateHpBar(true);
+        if (hpBarRoot != null) hpBarRoot.SetActive(false);
 
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
@@ -229,9 +281,10 @@ public class BossController : MonoBehaviour
         Gizmos.DrawWireCube(center, new Vector3(boundarySize.x, 6f, boundarySize.y));
     }
 
+    // UI HP바(hpFill)를 연결하지 않았을 때만 예전 기본 HP바를 그림
     void OnGUI()
     {
-        if (!showHpBar || isDead) return;
+        if (!showHpBar || isDead || hpFill != null) return;
 
         float width = 360f;
         float height = 22f;
