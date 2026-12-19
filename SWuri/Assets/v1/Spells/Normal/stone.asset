@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8710873c78a1c04c9947b98c6f220cf, type: 3}
+  m_Name: stone
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
+  spellName: "\uB3CC\uBA69\uC774"
+  pronunciation: dolmengi
+  elementType: 0
+  tier: 0
+  unlockedByDefault: 1
+  baseDamage: 10
+  castType: 0
+  effectDuration: 0
+  damageDelay: -1
+  dropWeight: 0
+  projectilePrefab: {fileID: 9016892597082127588, guid: aa69edcaa09154210b125f3e3f7b143c, type: 3}
+  chargePrefab: {fileID: 0}
+  explosionPrefab: {fileID: 1758473627833946668, guid: 9b21333b068a5084ba09535839bee3c8, type: 3}
+  explosionScale: 1
+  explosionOffset: {x: 0, y: 0, z: 0}
+  impactPrefab: {fileID: 0}
+  impactScale: 1
+  impactOffset: {x: 0, y: 0, z: 0}
+  castSound: {fileID: 0}
+  hitSound: {fileID: 8300000, guid: 4e31af4d2af897d4dbed0d5ebe643c82, type: 3}
+  beamPrefab: {fileID: 0}
+  beamLength: 0
+  beamRotationOffset: {x: 0, y: 0, z: 0}
