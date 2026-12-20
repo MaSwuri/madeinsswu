@@ -5,15 +5,18 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Skill/3D/Effect/Casual_Hit/DemosScene/Casual_Hit.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/0_intro.unity
+    guid: af57d7eb456dd461c8bcf2a3c8636433
   - enabled: 1
     path: Assets/Scenes/1_mob.unity
     guid: 13346c85bebdd41a5821babd60cbbebb
   - enabled: 1
     path: Assets/Scenes/2_boating.unity
-    guid: daca7cb90f9304b178600ea8339dc27b
+    guid: b49ba68d489e74c11bb14aff7d803acc
   - enabled: 1
     path: Assets/Scenes/3_boss.unity
     guid: d8df0267a0eaf4f5db13156d85ca18c1
