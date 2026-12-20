@@ -27,26 +27,23 @@ public class CameraLook : MonoBehaviour
             targetPitch = currentPitch = cameraPivot.localEulerAngles.x;
             if (targetPitch > 180f) targetPitch -= 360f;
         }
-
-        LockCursor(true);
+        // [커서] LockCursor(true) 삭제 — 커서 잠금은 GameManager가 정한다
     }
 
     void Update()
     {
         if (Mouse.current == null) return;
 
-        // ESC로 커서 잠금 해제 / Game 창 클릭 시 다시 고정
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        // [커서] 플레이 중이 아니면(일시정지·게임 오버·타이틀·테스트 씬) 시점도 커서도 건드리지 않음
+        GameManager gm = GameManager.Instance;
+        if (gm != null && !gm.ShouldLockCursor) return;
+
+        // [커서] ESC 처리 삭제. 에디터에서 ESC 등으로 잠금이 풀린 경우에만 클릭으로 다시 잠금
+        if (Cursor.lockState != CursorLockMode.Locked)
         {
-            LockCursor(false);
-        }
-        else if (Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
-        {
-            LockCursor(true);
+            if (Mouse.current.leftButton.wasPressedThisFrame) LockCursor(true);
             return;
         }
-
-        if (Cursor.lockState != CursorLockMode.Locked) return;
 
         Vector2 delta = Mouse.current.delta.ReadValue();
         targetYaw += delta.x * mouseSensitivity;

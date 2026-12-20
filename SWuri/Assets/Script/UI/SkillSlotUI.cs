@@ -17,7 +17,7 @@ public class SkillSlotUI : MonoBehaviour
 
     public void SetEmpty()
     {
-        // ºó ½½·ÔÀ» ¹è°æ¸¸ ³²±â·Á¸é ÅØ½ºÆ®¸¸ ºñ¿ì°í, ¿ÏÀüÈ÷ ¼û±â·Á¸é SetActive(false)
+        // ë¹ˆ ìŠ¬ë¡¯ì„ ë°°ê²½ë§Œ ë‚¨ê¸°ë ¤ë©´ í…ìŠ¤íŠ¸ë§Œ ë¹„ìš°ê³ , ì™„ì „íˆ ìˆ¨ê¸°ë ¤ë©´ SetActive(false)
         nameText.text = "";
         voiceText.text = "";
         freeText.text = "";

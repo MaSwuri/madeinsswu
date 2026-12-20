@@ -7,7 +7,7 @@ using UnityEngine.UI;
 // 팝업 종류
 public enum PanelType { SkillBook, Setting, GameOver }
 
-// 팝업·커서·페이드 관리 (씬이 바뀌어도 유지)
+// 팝업·페이드 관리 (씬이 바뀌어도 유지). 커서는 GameManager가 담당
 public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
@@ -29,21 +29,13 @@ public class UIManager : MonoBehaviour
     public float FadeAlpha => fadeImage.color.a;
 
     private PopupPanel current;
-    private CursorLockMode savedLockState;
-    private bool savedCursorVisible;
     private Coroutine fadeRoutine;
+    // [커서] savedLockState, savedCursorVisible 필드 삭제
 
-    // ===== 초기화 =====
-    private void Awake()
+    // Managers가 가장 먼저 호출 (중복 방지·DontDestroyOnLoad는 Managers가 처리)
+    public void Init()
     {
-        // 중복 방지 + 씬 전환 시 유지
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
         Instance = this;
-        DontDestroyOnLoad(gameObject);
 
         RegisterPanel(skillBookPanel, "Skill Book Panel");
         RegisterPanel(settingPanel, "Setting Panel");
@@ -99,8 +91,7 @@ public class UIManager : MonoBehaviour
         PopupPanel target = GetPanel(type);
         if (target == null || current == target) return;
 
-        if (current != null) current.Hide();   // 다른 팝업과 교체
-        else SaveAndShowCursor();               // 처음 열 때만 커서 상태 저장
+        if (current != null) current.Hide();   // 다른 팝업과 교체 ([커서] 저장 코드 삭제)
 
         current = target;
         current.Open();
@@ -121,8 +112,7 @@ public class UIManager : MonoBehaviour
     // 팝업이 닫혔을 때 (X, ESC, Close 공통)
     private void HandleClosed()
     {
-        current = null;
-        RestoreCursor();
+        current = null;                        // [커서] RestoreCursor() 삭제
         PanelClosed?.Invoke();
     }
 
@@ -131,26 +121,13 @@ public class UIManager : MonoBehaviour
         switch (type)
         {
             case PanelType.SkillBook: return skillBookPanel;
-            case PanelType.Setting:   return settingPanel;
-            case PanelType.GameOver:  return gameOverPanel;
-            default:                  return null;
+            case PanelType.Setting: return settingPanel;
+            case PanelType.GameOver: return gameOverPanel;
+            default: return null;
         }
     }
 
-    // ===== 커서 =====
-    private void SaveAndShowCursor()
-    {
-        savedLockState = Cursor.lockState;
-        savedCursorVisible = Cursor.visible;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-    }
-
-    private void RestoreCursor()
-    {
-        Cursor.lockState = savedLockState;
-        Cursor.visible = savedCursorVisible;
-    }
+    // [커서] SaveAndShowCursor(), RestoreCursor() 메서드 삭제
 
     // 씬이 바뀌면 열린 팝업 숨김
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

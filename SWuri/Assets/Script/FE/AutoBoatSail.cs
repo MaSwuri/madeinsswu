@@ -69,7 +69,7 @@ public class AutoBoatSail : MonoBehaviour
             if (currentIndex >= wayPoints.Length)
             {
                 isFinished = true;
-                SceneManager.LoadScene(bossSceneName);
+                GameEvents.RaiseStageCleared();   // 2_boating 끝 → 3_boss로
             }
         }
     }
