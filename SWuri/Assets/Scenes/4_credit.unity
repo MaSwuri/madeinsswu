@@ -442,7 +442,7 @@ MonoBehaviour:
   endOffset: 80
   allowFastForward: 1
   allowSkipWithEsc: 1
-  nextSceneName: 
+  goToTitleOnFinish: 1
   deactivateOnFinish: 1
   onFinished:
     m_PersistentCalls:
@@ -523,16 +523,30 @@ MonoBehaviour:
     CC BY 4.0
 
 
-    Sound Effect (ID: 26388)
+    "Soothing River Flow" (ID: 372456)
 
-    pixabay.com/sound-effects/
+    by DRAGON-STUDIO
 
-    technology-boat-on-river-26388
+    via
+    Pixabay - pixabay.com
+
+    License: Pixabay Content License
+
+
+    "Haelstrom"
+    (Loop 2)
+
+    by Blue Lava Music
+
+    from Melodic Winter - Free Music Pack
+
+    blue-lava.itch.io/melodic-winter
 
     License:
-    Pixabay Content License
+    CC BY-SA 4.0
 
     </b></size>
+
 
 
 
@@ -847,6 +861,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1871097929
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1871097931}
+  - component: {fileID: 1871097930}
+  m_Layer: 0
+  m_Name: BGMTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1871097930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871097929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ed20128f97154b70a87b82192439c33, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneBGMTrigger
+  bgmKey: 4_credit
+  stopBgmIfEmpty: 0
+  fadeDuration: 1.2
+  changeAmbience: 0
+  ambienceClip: {fileID: 0}
+  ambienceTrackVolume: 0
+--- !u!4 &1871097931
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1871097929}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 541.87897, y: 1088.8298, z: -53.18192}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1878408047
 GameObject:
   m_ObjectHideFlags: 0
@@ -1034,3 +1098,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 1159711724}
   - {fileID: 1878408051}
+  - {fileID: 1871097931}
