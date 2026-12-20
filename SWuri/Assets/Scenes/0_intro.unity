@@ -267,10 +267,15 @@ MonoBehaviour:
   - key: 1_mob
     clip: {fileID: 8300000, guid: c4be772c7b58d4a5eb938ac2fc6a8b00, type: 3}
     volume: 1
+  - key: 2_boating
+    clip: {fileID: 8300000, guid: 37c896f5a700342d2a6a107e87f6fe04, type: 3}
+    volume: 1
   playOnStartKey: 0_intro
   bgmVolume: 0.5
   ambienceVolume: 0.35
   defaultFadeDuration: 1.2
+  useSequentialFade: 1
+  fadeGapDuration: 0.15
   duckVolumeMultiplier: 0.35
   duckFadeSpeed: 4
 --- !u!4 &199817146

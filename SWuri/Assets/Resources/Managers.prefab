@@ -150,6 +150,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3773236455299366200, guid: bf140427c45c25a478319026010dcf86, type: 3}
+      propertyPath: bgmSlider
+      value: 
+      objectReference: {fileID: 3524545226939087352}
+    - target: {fileID: 3773236455299366200, guid: bf140427c45c25a478319026010dcf86, type: 3}
+      propertyPath: sfxSlider
+      value: 
+      objectReference: {fileID: 9127895659788624104}
     - target: {fileID: 6498548462970354738, guid: bf140427c45c25a478319026010dcf86, type: 3}
       propertyPath: m_Name
       value: GlobalUI
@@ -175,3 +183,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79230f944355946b2881c505f426d89e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
+--- !u!114 &3524545226939087352 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2522372122276852800, guid: bf140427c45c25a478319026010dcf86, type: 3}
+  m_PrefabInstance: {fileID: 1434668202510011832}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!114 &9127895659788624104 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7873483592598269264, guid: bf140427c45c25a478319026010dcf86, type: 3}
+  m_PrefabInstance: {fileID: 1434668202510011832}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
