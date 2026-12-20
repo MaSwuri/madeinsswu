@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7e36fdeaab96976448783556b29ac638
+guid: 0010e98a66d1fc547a0d94307803866d
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - DS Snowfall
+  - ONE Mobile Title
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

@@ -40,7 +40,7 @@ public class SpellUnlockToast : MonoBehaviour
         while (queue.Count > 0)
         {
             SpellData s = queue.Dequeue();
-            label.text = $"새 주문 획득!\n<b>{s.spellName}</b>";
+            label.text = $"{s.spellName}";
             yield return Fade(0f, 1f);
             yield return new WaitForSecondsRealtime(showTime);
             yield return Fade(1f, 0f);
