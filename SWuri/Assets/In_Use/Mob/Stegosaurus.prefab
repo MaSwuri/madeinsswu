@@ -242,52 +242,19 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 9187473976122944121}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 6861221267965727684}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7978311608815841391}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -4077435309265173333}
   m_SourcePrefab: {fileID: 100100000, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
 --- !u!1 &1546331148461729503 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
   m_PrefabInstance: {fileID: 1852318847384935310}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &9187473976122944121
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1546331148461729503}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0b75bcc8598c43138bedd4dbae353f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Monster
-  maxHp: 3
-  moveSpeed: 1.5
-  attackRange: 1.5
-  attackCooldown: 1.5
-  attackDamage: 1
-  idleState: idle
-  walkState: walk
-  attackState: gesture-negative
-  attackAnimTime: 0.8
-  flying: 0
-  flyHeight: 1.5
-  bobAmount: 0.25
-  bobSpeed: 3
-  wiggle: 0
-  wiggleAngle: 20
-  wiggleSpeed: 6
-  swayAmount: 0.3
-  bodyRadius: 0.5
-  approachSpread: 25
-  avoidOthers: 0
-  dropPrefab: {fileID: 0}
 --- !u!136 &6861221267965727684
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -333,3 +300,37 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-4077435309265173333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1546331148461729503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 261d0395c12d445a5b467271e39e4d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Monster
+  maxHp: 3
+  moveSpeed: 1.5
+  attackRange: 1.5
+  attackCooldown: 1.5
+  attackDamage: 1
+  targetRadius: 0.5
+  idleState: idle
+  walkState: walk
+  attackState: gesture-negative
+  attackAnimTime: 0.8
+  flying: 0
+  flyHeight: 1.5
+  bobAmount: 0.25
+  bobSpeed: 3
+  wiggle: 0
+  wiggleAngle: 20
+  wiggleSpeed: 6
+  swayAmount: 0.3
+  bodyRadius: 0.5
+  approachSpread: 25
+  avoidOthers: 0
+  dropPrefab: {fileID: 0}

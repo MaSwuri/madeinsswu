@@ -149,14 +149,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 4671553734053688048}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0b75bcc8598c43138bedd4dbae353f8, type: 3}
+  m_Script: {fileID: 11500000, guid: 261d0395c12d445a5b467271e39e4d13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Monster
   maxHp: 3
-  moveSpeed: 3
+  moveSpeed: 1.5
   attackRange: 1.5
   attackCooldown: 1.5
   attackDamage: 1
+  targetRadius: 0.5
   idleState: idle
   walkState: walk
   attackState: gesture-negative
@@ -166,9 +167,9 @@ MonoBehaviour:
   bobAmount: 0.25
   bobSpeed: 3
   wiggle: 1
-  wiggleAngle: 10
+  wiggleAngle: 20
   wiggleSpeed: 6
-  swayAmount: 0.5
+  swayAmount: 0.3
   bodyRadius: 0.5
   approachSpread: 25
   avoidOthers: 0
