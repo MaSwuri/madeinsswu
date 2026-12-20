@@ -417,7 +417,7 @@ public class SpellCaster : MonoBehaviour
     {
         if (clip == null && defaults != null && defaults.Length > 0)
             clip = defaults[Random.Range(0, defaults.Length)];
-        if (clip != null) audioSource.PlayOneShot(clip, volume);
+        if (clip != null) audioSource.PlayOneShot(clip, volume * SettingsMenu.SfxVolume);
     }
 
     private AudioClip[] CastDefaults(MagicElement e) => e switch
