@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -256,17 +255,7 @@ public class BossController : MonoBehaviour
         foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
 
         yield return new WaitForSeconds(deathDelay);
-
-        if (!string.IsNullOrEmpty(nextSceneOnDeath))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-            SceneManager.LoadScene(nextSceneOnDeath);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        GameEvents.RaiseStageCleared();   // 3_boss 끝 → 4_credit으로
     }
 
     void OnDrawGizmosSelected()

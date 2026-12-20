@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// ÀÓ½Ã Å×½ºÆ®¿ë: F1 = ½ºÅ×ÀÌÁö Å¬¸®¾î, F2 = ÇÃ·¹ÀÌ¾î »ç¸Á
+// ì„ì‹œ í…ŒìŠ¤íŠ¸ìš©: F1 = ìŠ¤í…Œì´ì§€ í´ë¦¬ì–´, F2 = í”Œë ˆì´ì–´ ì‚¬ë§
 public class DebugKeys : MonoBehaviour
 {
 #if UNITY_EDITOR
@@ -8,6 +8,14 @@ public class DebugKeys : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.F1)) GameEvents.RaiseStageCleared();
         if (Input.GetKeyDown(KeyCode.F2)) GameEvents.RaisePlayerDied();
+        if (Input.GetKeyDown(KeyCode.F3))
+        {
+            foreach (Monster m in FindObjectsByType<Monster>(FindObjectsSortMode.None))
+                if (!m.IsDead) { m.TakeDamage(9999f); break; }
+        }
+        // F4: ì¡°ì¤€ ì¤‘ì¸ ëª¬ìŠ¤í„° ì²˜ì¹˜ (ì¡°ì¤€ íŒì • í…ŒìŠ¤íŠ¸ìš©)
+        if (Input.GetKeyDown(KeyCode.F4) && AimTargeter.Instance != null && AimTargeter.Instance.Current != null)
+            AimTargeter.Instance.Current.TakeDamage(9999f);
     }
 #endif
 }

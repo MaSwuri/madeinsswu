@@ -4,7 +4,8 @@ using UnityEngine.AI;
 
 // 몬스터: NavMesh(길찾기)로 나무·집·바위를 피해서 플레이어에게 다가오고,
 // 가까워지면 공격, 체력이 0이 되면 사라지며 드랍
-public class Monster : MonoBehaviour
+// [변경] IDamageable 구현: 스펠·투사체가 Monster인지 Boss인지 몰라도 IDamageable로 데미지를 줄 수 있음
+public class Monster : MonoBehaviour, ITargetable
 {
     [Header("능력치")]
     public int maxHp = 3;
@@ -56,6 +57,22 @@ public class Monster : MonoBehaviour
     float nextRepath;
     string currentState;
     bool dead;
+
+    // [추가] IDamageable의 '죽었는지' 확인용.
+    // StageDirector가 남은 몬스터를 정리할 때, 이미 쓰러지는 중인 몬스터를 건너뛰는 데 씀
+    public bool IsDead => dead;
+    // [추가] 조준점·스펠이 노릴 몸 중심
+    // - 콜라이더 중심을 써서 벌(공중)·공룡(대형)처럼 크기가 달라도 몸 가운데를 노림
+    // - Start 전이거나 죽어서 콜라이더가 꺼졌으면 발밑에서 0.5 위
+    Collider bodyCollider;
+    public Vector3 AimPoint =>
+        (bodyCollider != null && bodyCollider.enabled) ? bodyCollider.bounds.center
+                                                       : transform.position + Vector3.up * 0.5f;
+
+    // [추가] 켜질 때 조준 대상 목록에 등록, 꺼질 때(Destroy 포함) 해제
+    void OnEnable() => Targets.Register(this);
+    void OnDisable() => Targets.Unregister(this);
+
     Vector3 baseScale;
     Quaternion facing;
     float bobOffset;
@@ -74,6 +91,8 @@ public class Monster : MonoBehaviour
 
         // 몬스터 콜라이더는 전부 트리거로: 플레이어나 다른 몬스터를 밀지 않게
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.isTrigger = true;
+        // [추가] 조준용 몸 콜라이더 저장 (몬스터 프리팹마다 콜라이더 1개)
+        bodyCollider = GetComponentInChildren<Collider>();
 
         anim = GetComponentInChildren<Animator>();
         if (anim != null) anim.applyRootMotion = false;
@@ -211,8 +230,10 @@ public class Monster : MonoBehaviour
             {
                 lastAttackTime = Time.time;
                 Play(attackState, true);
-                // 플레이어의 TakeDamage(int)를 호출 (PlayerHealth) (없어도 에러 안 남)
-                target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
+                // [변경] SendMessage 대신 PlayerHealth.Current로 직접 데미지
+                // - 문자열로 함수를 찾지 않아서 오타·이름 변경 시 컴파일 에러로 바로 알 수 있음
+                // - 플레이어가 없거나(테스트 씬) 꺼져 있으면 Current가 null이라 아무 일도 안 함
+                if (PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
             }
             else if (!attacking)
             {
@@ -300,7 +321,8 @@ public class Monster : MonoBehaviour
             {
                 lastAttackTime = Time.time;
                 Play(attackState, true);
-                target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
+                // [변경] SendMessage 대신 PlayerHealth.Current로 직접 데미지 (위 Update와 같은 이유)
+                if (PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
             }
             else if (!attacking)
             {
@@ -380,10 +402,15 @@ public class Monster : MonoBehaviour
     }
 
     // 마법 스크립트에서 monster.TakeDamage(1) 처럼 호출
-    public void TakeDamage(int damage)
+    // [변경] IDamageable 형식으로 변경: (float 데미지, 맞힌 스펠)
+    // - damage: SpellData.baseDamage(10~40)처럼 float로 들어옴 → 반올림해서 int HP에서 뺌 (최소 1)
+    // - spell: 어떤 스펠에 맞았는지. 지금은 안 쓰지만 나중에 속성 상성·피격 이펙트에 사용
+    // - HP를 int로 둔 이유: 테스트 씬(SpellPreviewTester)이 maxHp를 int로 읽고 있어서
+    // - 기존처럼 TakeDamage(1)로 불러도 int → float 자동 변환이라 그대로 동작
+    public void TakeDamage(float damage, SpellData spell = null)
     {
         if (dead) return;
-        hp -= damage;
+        hp -= Mathf.Max(1, Mathf.RoundToInt(damage));
         if (hp <= 0) StartCoroutine(Die());
         else StartCoroutine(HitSquash());
     }
@@ -405,6 +432,16 @@ public class Monster : MonoBehaviour
     IEnumerator Die()
     {
         dead = true;
+
+        // [추가] 처치 이벤트 발행: 게임 전체에 "몬스터 한 마리 죽음"을 알림
+        // - GameManager: 킬 수·점수 기록 (RunState)
+        // - MobStageDirector: 클리어 목표 수 확인 → 다 잡으면 배 호출
+        // - 사라지는 연출(0.4초)보다 먼저 보내서, 카운트가 즉시 올라가게 함
+        // - dead = true 다음에 있어서 한 마리당 딱 한 번만 발행됨
+        GameEvents.RaiseEnemyKilled(this);
+        // [추가] 죽는 순간 조준 대상에서 제외 (사라지는 연출 중에 다시 조준되지 않게)
+        Targets.Unregister(this);
+
         if (agent != null) agent.enabled = false;
         foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
 

@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 8180542113876194352}
   - component: {fileID: 7253092121808225239}
   - component: {fileID: 5856336641968506766}
+  - component: {fileID: 2500743811266086416}
+  - component: {fileID: 3703483137410791104}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -56,6 +58,7 @@ MonoBehaviour:
     startState: 2
   - sceneName: 4_credit
     startState: 6
+  spellDatabase: {fileID: 11400000, guid: c3def5ec59264b545878c566b6c1312b, type: 2}
   fadeTime: 0.4
 --- !u!114 &5856336641968506766
 MonoBehaviour:
@@ -71,6 +74,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Managers
   ui: {fileID: 3210051279773476443}
   game: {fileID: 7253092121808225239}
+--- !u!114 &2500743811266086416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681266394128154769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 986df425b1353394bad1ea6f70d2521b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DebugKeys
+--- !u!114 &3703483137410791104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681266394128154769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c83564efd25ece245944045c31f20e30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DropSystem
+  spellDatabase: {fileID: 11400000, guid: c3def5ec59264b545878c566b6c1312b, type: 2}
+  dropPrefab: {fileID: 8743653346017032876, guid: ddb7d93c8b634954a876cb79c17ad80b, type: 3}
+  dropChance: 0.35
+  pityKills: 3
 --- !u!1001 &1434668202510011832
 PrefabInstance:
   m_ObjectHideFlags: 0

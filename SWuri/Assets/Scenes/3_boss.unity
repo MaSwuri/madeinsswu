@@ -2841,6 +2841,7 @@ GameObject:
   - component: {fileID: 1796875298}
   - component: {fileID: 1796875300}
   - component: {fileID: 1796875301}
+  - component: {fileID: 1796875302}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -2929,6 +2930,22 @@ MonoBehaviour:
   deceleration: 14
   airControl: 0.5
   cameraTransform: {fileID: 0}
+--- !u!114 &1796875302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1796875297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2fd1aae30ee341c6b5f24b0680ef524, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHp: 100
+  currentHp: 0
+  invincibleDuration: 0.6
+  showHpBar: 0
 --- !u!1 &1810247379
 GameObject:
   m_ObjectHideFlags: 0

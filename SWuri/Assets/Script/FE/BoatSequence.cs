@@ -91,6 +91,6 @@ public class BoatSequence : MonoBehaviour
         player.position = targetPos;
         yield return new WaitForSeconds(0.25f); // 탑승 완료 후 잠깐 여운
 
-        SceneManager.LoadScene(nextSceneName);
+        GameEvents.RaiseStageCleared();
     }
 }

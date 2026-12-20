@@ -22,6 +22,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private string titleSceneName = "0_intro";
     [SerializeField] private List<StageInfo> stages = new List<StageInfo>();
 
+    [Header("스펠")]
+    [SerializeField] private SpellDatabase spellDatabase;   // 시작 스펠을 꺼낼 전체 스펠 목록
+    public SpellDatabase SpellDatabase => spellDatabase;
     [Header("페이드")]
     [SerializeField] private float fadeTime = 0.4f;
 
@@ -36,6 +39,10 @@ public class GameManager : MonoBehaviour
     public event Action<GameState> StateChanged;
 
     private bool isLoading;
+
+    // 새 판 데이터: 기본 스펠(unlockedByDefault)을 배운 상태로 시작
+    private RunState CreateRun() =>
+        new RunState(spellDatabase != null ? spellDatabase.DefaultSpells : null);
 
     // ===== 초기화 (Managers가 UIManager.Init() 다음에 호출) =====
     public void Init()
@@ -135,13 +142,14 @@ public class GameManager : MonoBehaviour
 
     private void OnEnemyKilled(Monster monster)
     {
-        Run?.AddKill();   // 몬스터별 점수는 다음 단계에서 추가
+        if (State != GameState.Playing) return;   // 컷신 중 정리된 몬스터는 점수 X
+        Run?.AddKill();
     }
 
     // ===== 씬 이동 =====
     public void StartNewGame()
     {
-        Run = new RunState();                      // 새 판 시작
+        Run = CreateRun();                      // 새 판 시작
         if (stages.Count > 0) LoadScene(stages[0].sceneName);
     }
 
@@ -200,7 +208,7 @@ public class GameManager : MonoBehaviour
             // 타이틀을 거치지 않고 바로 Play한 경우
             if (Run == null)
             {
-                Run = new RunState();
+                Run = CreateRun();
                 Debug.Log("[GameManager] 타이틀을 거치지 않아 새 RunState를 만들었습니다.");
             }
 

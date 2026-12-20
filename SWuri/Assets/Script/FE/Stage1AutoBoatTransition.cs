@@ -57,7 +57,22 @@ public class Stage1AutoBoatTransition : MonoBehaviour
     {
         isRunning = true;
 
-        // 1. 뒤쪽 시작 위치에서 플레이어 앞(dockPoint)까지 이동
+        // [변경] 1. 플레이어를 먼저 배에 고정 (원래는 배 도착 후였음)
+        // - 플레이어는 이미 배 위에 서 있으므로 지금 위치 그대로 배의 자식으로 만듦
+        // - seatOffset으로 순간이동하지 않음 (worldPositionStays = true)
+        // - 이동·충돌을 꺼서 배가 움직이는 동안 미끄러지거나 떨어지지 않게 함
+        if (player != null)
+        {
+            CharacterController cc = player.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+
+            PlayerMovement pm = player.GetComponent<PlayerMovement>();
+            if (pm != null) pm.enabled = false;
+
+            player.SetParent(transform, true);
+        }
+
+        // [변경] 2. 플레이어를 태운 채 배가 dockPoint(출발 목적지)로 떠남
         if (dockPoint != null)
         {
             while (Vector3.Distance(transform.position, dockPoint.position) > 0.08f)
@@ -78,25 +93,9 @@ public class Stage1AutoBoatTransition : MonoBehaviour
             transform.position = dockPoint.position;
         }
 
-        // 2. 플레이어 배에 탑승
-        if (player != null)
-        {
-            CharacterController cc = player.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-
-            PlayerMovement pm = player.GetComponent<PlayerMovement>();
-            if (pm != null) pm.enabled = false;
-
-            player.SetParent(transform);
-            player.localPosition = seatOffset;
-        }
-
-        // 탑승 연출을 잠깐 보여준 뒤 바로 2스테이지 로드
+        // 떠나는 모습을 잠깐 보여준 뒤 다음 스테이지로
         yield return new WaitForSeconds(transitionDelay);
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-
-        SceneManager.LoadScene(nextSceneName);
+        GameEvents.RaiseStageCleared();   // 1_mob 끝 → GameManager가 2_boating으로
     }
 }

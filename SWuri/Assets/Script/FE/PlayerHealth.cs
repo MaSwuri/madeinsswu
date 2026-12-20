@@ -1,57 +1,52 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-public class PlayerHealth : MonoBehaviour
+public class PlayerHealth : MonoBehaviour, IDamageable
 {
+    // 몬스터·보스가 Find 없이 플레이어를 찾는 통로
+    public static PlayerHealth Current { get; private set; }
+
     [Header("플레이어 체력")]
     public float maxHp = 100f;
     public float currentHp;
     public float invincibleDuration = 0.6f; // 피격 직후 연속 피해 방지(초)
-    public bool showHpBar = false; //디버그용 hp바(기본: False)
+    public bool showHpBar = false;          // 디버그용 HP바
 
-    [Header("사망 처리")]
-    public bool reloadSceneOnDeath = true;
-
-    // ① UI 연결용 이벤트 (현재 체력, 최대 체력)
-    public event System.Action<float, float> OnHealthChanged;
+    public event System.Action<float, float> OnHealthChanged; // HUD용 (현재, 최대)
     public event System.Action OnDied;
+
+    public bool IsDead => isDead;
 
     private float invincibleTimer;
     private bool isDead;
 
-    void Awake()
-    {
-        currentHp = maxHp;
-    }
+    void Awake() => currentHp = maxHp;
+    void OnEnable() => Current = this;
+    void OnDisable() { if (Current == this) Current = null; }
+    void Start() => OnHealthChanged?.Invoke(currentHp, maxHp); // HUD 초기값
 
     void Update()
     {
-        if (invincibleTimer > 0f)
-        {
-            invincibleTimer -= Time.deltaTime;
-        }
+        if (invincibleTimer > 0f) invincibleTimer -= Time.deltaTime;
     }
 
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage, SpellData spell = null)
     {
         if (isDead || invincibleTimer > 0f) return;
+        // 컷신(배 탑승 등)·일시정지 중에는 맞지 않음
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
         currentHp = Mathf.Max(0f, currentHp - damage);
         invincibleTimer = invincibleDuration;
-        Debug.Log($"플레이어 피격! 남은 체력: {currentHp} / {maxHp}");
-
-        OnHealthChanged?.Invoke(currentHp, maxHp); // ③ UI 갱신
+        OnHealthChanged?.Invoke(currentHp, maxHp);
 
         if (currentHp <= 0f)
         {
             isDead = true;
-            Debug.Log("플레이어 사망!");
-            if (reloadSceneOnDeath)
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-            }
+            OnDied?.Invoke();               // 플레이어 내부용 (쓰러지는 연출 등)
+            GameEvents.RaisePlayerDied();   // 게임 전체에 알림 → GameManager가 게임오버
         }
     }
+
 
     // 테스트용: Play 중 Inspector에서 컴포넌트 우클릭 → "Test Damage 10"
     [ContextMenu("Test Damage 10")]
