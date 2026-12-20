@@ -911,7 +911,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   titleSceneName: 0_intro
-  stages: []
+  stages:
+  - sceneName: 1_mob
+    startState: 2
+  - sceneName: 2_boating
+    startState: 1
+  - sceneName: 3_boss
+    startState: 2
+  - sceneName: 4_credit
+    startState: 6
   fadeTime: 0.4
 --- !u!114 &8837057144685503735
 MonoBehaviour:
