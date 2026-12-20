@@ -1022,8 +1022,8 @@ MonoBehaviour:
   bgmKey: 1_mob
   stopBgmIfEmpty: 0
   fadeDuration: 1.2
-  changeAmbience: 0
-  ambienceClip: {fileID: 0}
+  changeAmbience: 1
+  ambienceClip: {fileID: 8300000, guid: 834734b1071b84202849a8483c15527b, type: 3}
   ambienceTrackVolume: 1
 --- !u!4 &406014751
 Transform:
