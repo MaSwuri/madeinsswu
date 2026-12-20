@@ -1296,6 +1296,7 @@ GameObject:
   - component: {fileID: 523346106}
   - component: {fileID: 523346108}
   - component: {fileID: 523346107}
+  - component: {fileID: 523346109}
   m_Layer: 5
   m_Name: Score
   m_TagString: Untagged
@@ -1361,6 +1362,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 523346105}
   m_CullTransparentMesh: 1
+--- !u!114 &523346109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 523346105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd7925a793fdee245b11bf9a09346dca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScoreHUD
+  scoreText: {fileID: 394251986}
+  director: {fileID: 249261635}
+  scoreFormat: 'Score: {0}'
+  killFormat: '   Kills: {0}/{1}'
 --- !u!1 &533080122 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8164078558771037576, guid: 615ceeb2491474e82bf00bc93618d6e4, type: 3}
@@ -1905,9 +1922,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5a504eebd09a40d39544b0af586e065, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthUI
-  playerHealth: {fileID: 0}
-  noseMask: {fileID: 0}
+  noseMask: {fileID: 773237737}
   smoothSpeed: 2
+  shrinkFrom: 0
 --- !u!1 &773237735
 GameObject:
   m_ObjectHideFlags: 0
@@ -3705,7 +3722,7 @@ MonoBehaviour:
   maxHp: 100
   currentHp: 3
   invincibleDuration: 0.6
-  showHpBar: 1
+  showHpBar: 0
 --- !u!114 &1553378098
 MonoBehaviour:
   m_ObjectHideFlags: 0

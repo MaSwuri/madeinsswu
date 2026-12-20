@@ -1,12 +1,13 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
+// [변경] 크레딧이 끝나면 GameManager를 통해 타이틀로 이동 (직접 LoadScene 하지 않음)
+// - 페이드 아웃 → 0_intro → 페이드 인, 한 판 데이터(RunState) 정리까지 GameManager가 처리
 public class CreditsScroller : MonoBehaviour
 {
     [Header("대상 연결")]
@@ -14,16 +15,17 @@ public class CreditsScroller : MonoBehaviour
     [SerializeField] private RectTransform contentRect;  // 올라갈 텍스트 (또는 로고+텍스트 묶음)
 
     [Header("속도 및 여백")]
-    [Min(1f)] [SerializeField] private float scrollSpeed = 80f;      // 기본 속도
-    [Min(1f)] [SerializeField] private float fastMultiplier = 3.5f;  // 스페이스/클릭 꾹 누르면 배속
+    [Min(1f)][SerializeField] private float scrollSpeed = 80f;      // 기본 속도
+    [Min(1f)][SerializeField] private float fastMultiplier = 3.5f;  // 스페이스/클릭 꾹 누르면 배속
     [SerializeField] private float startOffset = 60f;                // 시작 시 화면 아래 대기 여유
     [SerializeField] private float endOffset = 80f;                  // 끝날 때 화면 위 여유
 
     [Header("조작 및 종료 동작")]
     [SerializeField] private bool allowFastForward = true;
     [SerializeField] private bool allowSkipWithEsc = true;
-    [SerializeField] private string nextSceneName;                   // 씬 전환 시 입력 (예: "0_intro")
-    [SerializeField] private bool deactivateOnFinish = true;         // 패널 방식일 때 끝나면 자기 끄기
+    // [변경] nextSceneName(씬 이름 직접 입력) 대신: 끝나면 타이틀로 갈지 여부
+    [SerializeField] private bool goToTitleOnFinish = true;          // 켜면 끝날 때 GameManager.GoToTitle()
+    [SerializeField] private bool deactivateOnFinish = true;         // 패널 방식일 때 끝나면 자기 끄기 (타이틀로 가지 않을 때만)
     [SerializeField] private UnityEvent onFinished;
 
     [Header("BGM (선택)")]
@@ -121,9 +123,10 @@ public class CreditsScroller : MonoBehaviour
 
         onFinished?.Invoke();
 
-        if (!string.IsNullOrWhiteSpace(nextSceneName))
+        // [변경] 씬 이동은 GameManager만: 페이드 + 타이틀 상태 전환 + RunState 정리
+        if (goToTitleOnFinish && GameManager.Instance != null)
         {
-            SceneManager.LoadScene(nextSceneName);
+            GameManager.Instance.GoToTitle();
             return;
         }
 
