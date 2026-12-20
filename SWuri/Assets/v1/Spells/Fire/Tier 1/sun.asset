@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8710873c78a1c04c9947b98c6f220cf, type: 3}
+  m_Name: sun
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
+  spellName: "\uCA0D\uCA0D"
+  pronunciation: jjaengjjaeng
+  elementType: 2
+  tier: 1
+  unlockedByDefault: 0
+  baseDamage: 15
+  castType: 0
+  effectDuration: 0
+  damageDelay: -1
+  dropWeight: 0
+  projectilePrefab: {fileID: 1434627103891488, guid: 52d340ed9c2714c4f8aabf1f82df1b58, type: 3}
+  chargePrefab: {fileID: 0}
+  explosionPrefab: {fileID: 7314526620251459061, guid: ccf28ea29cf499744ac31bab90073aba, type: 3}
+  explosionScale: 1
+  explosionOffset: {x: 0, y: 0, z: 0}
+  impactPrefab: {fileID: 7226583673155636401, guid: a2ab56839e1c9504ea9d141e95d0b16b, type: 3}
+  impactScale: 1
+  impactOffset: {x: 0, y: 0, z: 0}
+  castSound: {fileID: 0}
+  hitSound: {fileID: 0}
+  beamPrefab: {fileID: 0}
+  beamLength: 0
+  beamRotationOffset: {x: 0, y: 0, z: 0}

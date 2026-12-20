@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8710873c78a1c04c9947b98c6f220cf, type: 3}
+  m_Name: rain shower
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
+  spellName: "\uBE44 \uC640\uC694"
+  pronunciation: bi wayo
+  elementType: 1
+  tier: 2
+  unlockedByDefault: 0
+  baseDamage: 25
+  castType: 1
+  effectDuration: 0
+  damageDelay: -1
+  dropWeight: 0
+  projectilePrefab: {fileID: 0}
+  chargePrefab: {fileID: 0}
+  explosionPrefab: {fileID: 161766660727748596, guid: 05ce920d629922a4eb4795ef7494ce5c, type: 3}
+  explosionScale: 1
+  explosionOffset: {x: 0, y: 0, z: 0}
+  impactPrefab: {fileID: 5024009746357069194, guid: ec3f674830402cc45bce805cf6493db7, type: 3}
+  impactScale: 1
+  impactOffset: {x: 0, y: 0, z: 0}
+  castSound: {fileID: 0}
+  hitSound: {fileID: 0}
+  beamPrefab: {fileID: 0}
+  beamLength: 0
+  beamRotationOffset: {x: 0, y: 0, z: 0}
