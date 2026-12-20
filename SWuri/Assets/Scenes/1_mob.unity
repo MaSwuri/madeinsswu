@@ -2595,70 +2595,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1103058964}
   m_CullTransparentMesh: 1
---- !u!1 &1164474103
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1164474105}
-  - component: {fileID: 1164474104}
-  m_Layer: 0
-  m_Name: NavMesh
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1164474104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1164474103}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a5ac11cc976e418e8d13136b07e1f52, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshSurface
-  m_SerializedVersion: 0
-  m_AgentTypeID: 0
-  m_CollectObjects: 0
-  m_Size: {x: 10, y: 10, z: 10}
-  m_Center: {x: 0, y: 2, z: 0}
-  m_LayerMask:
-    serializedVersion: 2
-    m_Bits: 55
-  m_UseGeometry: 0
-  m_DefaultArea: 0
-  m_GenerateLinks: 0
-  m_IgnoreNavMeshAgent: 1
-  m_IgnoreNavMeshObstacle: 1
-  m_OverrideTileSize: 0
-  m_TileSize: 256
-  m_OverrideVoxelSize: 0
-  m_VoxelSize: 0.16666667
-  m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 0}
-  m_BuildHeightMesh: 0
---- !u!4 &1164474105
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1164474103}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 10.9, y: 12.96446, z: -16.32}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1200146689
 GameObject:
   m_ObjectHideFlags: 0
@@ -2734,6 +2670,83 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1200146689}
   m_CullTransparentMesh: 1
+--- !u!1 &1213049592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1213049594}
+  - component: {fileID: 1213049593}
+  m_Layer: 0
+  m_Name: SpellDropManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1213049593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213049592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e66487e62824dff90726018f9bb189, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpellDropManager
+  spells:
+  - text: "\uBD88"
+    element: "\uBD88"
+    meaning: fire
+    unlockedAtStart: 1
+  - text: "\uC5BC\uC74C"
+    element: "\uC5BC\uC74C"
+    meaning: ice
+    unlockedAtStart: 0
+  - text: "\uBC14\uB78C"
+    element: "\uBC14\uB78C"
+    meaning: wind
+    unlockedAtStart: 0
+  - text: "\uBD88\uC774 \uD0C4\uB2E4"
+    element: "\uBD88"
+    meaning: the fire burns
+    unlockedAtStart: 0
+  - text: "\uC5BC\uC74C\uC774 \uC5B8\uB2E4"
+    element: "\uC5BC\uC74C"
+    meaning: the ice freezes
+    unlockedAtStart: 0
+  - text: "\uBC14\uB78C\uC774 \uBD84\uB2E4"
+    element: "\uBC14\uB78C"
+    meaning: the wind blows
+    unlockedAtStart: 0
+  dropChance: 0.3
+  pityKills: 5
+  scrollPrefab: {fileID: 0}
+  popUpTime: 0.8
+  flySpeed: 12
+  popupText: {fileID: 0}
+  popupDuration: 2.5
+  saveProgress: 0
+--- !u!4 &1213049594
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1213049592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -30.23696, y: 16.7257, z: 21.07849}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1213408417
 GameObject:
   m_ObjectHideFlags: 0
@@ -4060,9 +4073,9 @@ SceneRoots:
   - {fileID: 1057325078}
   - {fileID: 1027116262}
   - {fileID: 332763274}
-  - {fileID: 1164474105}
   - {fileID: 275656382}
   - {fileID: 318866271}
   - {fileID: 2018245400}
   - {fileID: 1516789097}
   - {fileID: 406014751}
+  - {fileID: 1213049594}
