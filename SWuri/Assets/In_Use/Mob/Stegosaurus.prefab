@@ -14,15 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.5
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 7000783b2d5fb4da591f3e8c539f9f24, type: 3}
       propertyPath: m_LocalPosition.x
@@ -331,6 +331,10 @@ MonoBehaviour:
   wiggleSpeed: 6
   swayAmount: 0.3
   bodyRadius: 0.5
+  wander: 0.6
+  useNavMesh: 0
   approachSpread: 25
   avoidOthers: 0
+  maxStepUp: 0.6
+  avoidRadius: 1.5
   dropPrefab: {fileID: 0}

@@ -16,6 +16,8 @@ public class Monster : MonoBehaviour, ITargetable
 
     [Header("공격 대상: 플레이어")]
     public float targetRadius = 0.5f;     // 플레이어 몸 반지름 (몬스터가 너무 파고들면 키우기)
+    public string stopAtObject = "Boat";  // 이 이름의 오브젝트(보트) 앞에서 멈춤. 비우면 플레이어 앞에서 멈춤
+    public float stopGap = 0.5f;          // 보트 가장자리에서 얼마나 떨어져서 멈출지
 
     [Header("애니메이션 상태 이름 (Animator 창의 상태 이름과 똑같이)")]
     public string idleState = "idle";
@@ -41,6 +43,11 @@ public class Monster : MonoBehaviour, ITargetable
     public bool useNavMesh = false;  // 끄면(기본) 길찾기 없이 플레이어 앞으로 곧장 걸어옴
     public float approachSpread = 45f; // 플레이어 앞쪽 몇 도 범위로 흩어져서 다가올지 (0이면 정면 한 점으로 모임)
     public bool avoidOthers = false; // 체크하면 몬스터끼리 비켜감 (여럿이 몰리면 덜덜 떨 수 있음)
+
+    [Header("걷는 느낌 (애니메이션이 없거나 약해도 뒤뚱뒤뚱 걷게)")]
+    public float stepBounce = 0.08f;  // 걸을 때 위아래로 통통 튀는 높이 (0이면 끔)
+    public float stepTilt = 6f;       // 걸을 때 좌우로 뒤뚱거리는 각도 (0이면 끔)
+    public float stepSpeed = 9f;      // 걸음 빠르기
 
     [Header("눈사람처럼 맵에 붙어 있는 물체 피하기")]
     public float maxStepUp = 0.6f;    // 이보다 갑자기 높아지는 곳(눈사람 등)은 밟고 올라가지 않음
@@ -81,6 +88,9 @@ public class Monster : MonoBehaviour, ITargetable
     float stuckTime;
     float approachAngle;
     Vector3 approachDir = Vector3.forward;
+    float stepPhase;
+    float stepWeight; // 걷는 중이면 1, 멈추면 0으로 부드럽게
+    float lastBounce;
 
     void Start()
     {
@@ -254,6 +264,46 @@ public class Monster : MonoBehaviour, ITargetable
         return target.position;
     }
 
+    // 보트(stopAtObject) 콜라이더 가장자리까지의 수평 거리. 보트가 없으면 -1
+    Collider[] boatColliders;
+    bool boatSearched;
+    float DistanceToBoat()
+    {
+        if (!boatSearched)
+        {
+            boatSearched = true;
+            if (!string.IsNullOrEmpty(stopAtObject))
+            {
+                GameObject b = GameObject.Find(stopAtObject);
+                if (b == null) Debug.LogWarning($"[Monster] '{stopAtObject}' 오브젝트를 못 찾아서 플레이어 앞에서 멈춰요.");
+                else
+                {
+                    boatColliders = b.GetComponentsInChildren<Collider>();
+                    if (boatColliders.Length == 0)
+                        Debug.LogWarning($"[Monster] '{stopAtObject}'에 Collider가 없어서 플레이어 앞에서 멈춰요. 보트에 Box Collider를 붙여주세요.");
+                }
+            }
+        }
+        if (boatColliders == null || boatColliders.Length == 0) return -1f;
+
+        // 보트 콜라이더들을 감싸는 상자(bounds)로 계산 (가볍고 경고가 안 남)
+        bool has = false;
+        Bounds bb = new Bounds();
+        foreach (Collider c in boatColliders)
+        {
+            if (c == null || !c.enabled || c is CharacterController) continue;
+            if (!has) { bb = c.bounds; has = true; }
+            else bb.Encapsulate(c.bounds);
+        }
+        if (!has) return -1f;
+
+        Vector3 me = transform.position;
+        Vector3 cp = bb.ClosestPoint(new Vector3(me.x, bb.center.y, me.z));
+        Vector3 d = cp - me; d.y = 0f;
+        float best = d.magnitude;
+        return best == float.MaxValue ? -1f : best;
+    }
+
     // 길찾기를 끄고 플레이어에게 직진하는 모드로 전환
     void SwitchToDirectMode(string reason)
     {
@@ -279,12 +329,22 @@ public class Monster : MonoBehaviour, ITargetable
     bool warnedNoTarget;
 
     // NavMesh가 없을 때: 플레이어 쪽으로 직진 + 지형 높이 따라가기
+    bool walkingThisFrame;
     void FallbackUpdate()
     {
+        walkingThisFrame = false;
         Vector3 toT = target.position - transform.position; toT.y = 0f;
         float dist = toT.magnitude;
         float reach = attackRange + bodyRadius + targetRadius;
         bool attacking = Time.time - lastAttackTime < attackAnimTime;
+
+        // 보트가 있으면: 보트 가장자리까지의 거리로 판단해서 보트 앞에서 멈춤
+        float boatDist = DistanceToBoat();
+        if (boatDist >= 0f)
+        {
+            dist = boatDist;
+            reach = bodyRadius + stopGap;
+        }
 
         if (dist > reach)
         {
@@ -311,7 +371,9 @@ public class Monster : MonoBehaviour, ITargetable
                 }
 
                 SnapToGround();
+                lastBounce = 0f; // 바닥에 다시 붙었으니 튀는 높이 초기화
                 Play(walkState);
+                walkingThisFrame = true;
             }
         }
         else
@@ -330,6 +392,16 @@ public class Monster : MonoBehaviour, ITargetable
             }
         }
         if (flying) SnapToGround();
+
+        // 걸음에 맞춰 통통 튀기 (멈추면 부드럽게 가라앉음)
+        stepWeight = Mathf.MoveTowards(stepWeight, walkingThisFrame ? 1f : 0f, Time.deltaTime * 4f);
+        if (walkingThisFrame) stepPhase += Time.deltaTime * stepSpeed * Mathf.Max(0.5f, moveSpeed / 1.5f);
+        if (!flying && stepBounce > 0f)
+        {
+            float b = Mathf.Abs(Mathf.Sin(stepPhase)) * stepBounce * stepWeight;
+            transform.position += Vector3.up * (b - lastBounce); // 바뀐 만큼만 더해서 위로 쌓이지 않게
+            lastBounce = b;
+        }
     }
 
     float lastGroundY = float.NaN;
@@ -398,7 +470,8 @@ public class Monster : MonoBehaviour, ITargetable
     {
         if (dead) return;
         float w = wiggle ? Mathf.Sin(Time.time * wiggleSpeed + bobOffset) * wiggleAngle : 0f;
-        transform.rotation = facing * Quaternion.Euler(0f, w, 0f);
+        float tilt = Mathf.Sin(stepPhase) * stepTilt * stepWeight; // 좌우 뒤뚱
+        transform.rotation = facing * Quaternion.Euler(0f, w, tilt);
     }
 
     // 마법 스크립트에서 monster.TakeDamage(1) 처럼 호출
