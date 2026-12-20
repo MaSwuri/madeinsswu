@@ -4,7 +4,8 @@ using UnityEngine.UI;
 using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
-public class BossController : MonoBehaviour
+// [변경] ITargetable 구현: 몬스터처럼 조준점에 들어오면 타겟이 되고, SpellCaster의 스펠을 맞음
+public class BossController : MonoBehaviour, ITargetable
 {
     [Header("보스 체력")]
     public float maxHp = 200f;
@@ -42,6 +43,11 @@ public class BossController : MonoBehaviour
     public float projectileSpeed = 12f;
     public float projectileLifeTime = 4f;
 
+    // [추가] 스펠이 노릴 지점
+    [Header("조준 (선택)")]
+    [Tooltip("스펠이 노릴 지점 (가슴 등). 비우면 몸 충돌체(CharacterController)의 중심")]
+    public Transform aimPointOverride;  // 보스 모델이 커서 충돌체 중심이 어색하면 빈 오브젝트를 넣음
+
     [Header("피격 연출 (선택)")]
     public Transform visualModel;       // 보스 3D 메시 자식을 연결하면 충돌체 크기를 건드리지 않음
 
@@ -62,6 +68,27 @@ public class BossController : MonoBehaviour
     private float hpFillFullWidth;
     private Vector2 hpFillStartPos;
     private float shownRatio = 1f;
+
+    // [추가] ITargetable: 죽었는지 (AimTargeter·SpellCaster가 죽은 보스를 노리지 않게)
+    public bool IsDead => isDead;
+
+    // [추가] ITargetable: 조준·스펠이 노릴 몸 중심
+    // - aimPointOverride가 있으면 그 위치
+    // - 없으면 CharacterController(몸 충돌체)의 중심
+    // - 죽어서 충돌체가 꺼졌으면 발밑에서 1.5 위
+    public Vector3 AimPoint
+    {
+        get
+        {
+            if (aimPointOverride != null) return aimPointOverride.position;
+            if (controller != null && controller.enabled) return controller.bounds.center;
+            return transform.position + Vector3.up * 1.5f;
+        }
+    }
+
+    // [추가] 켜질 때 조준 대상 목록에 등록, 꺼질 때(Destroy 포함) 해제 (Monster와 같은 방식)
+    void OnEnable() => Targets.Register(this);
+    void OnDisable() => Targets.Unregister(this);
 
     void Start()
     {
@@ -221,7 +248,11 @@ public class BossController : MonoBehaviour
         }
     }
 
-    public void TakeDamage(float damage)
+    // [변경] IDamageable 형식: (데미지, 맞힌 스펠)
+    // - SpellCaster가 TakeDamage(spell.baseDamage, spell)로 호출
+    // - 기존 SpellProjectile의 TakeDamage(damage) 호출도 spell = null로 그대로 동작
+    // - spell은 지금 안 쓰지만 나중에 속성 상성(불 보스에 물 2배 등)에 사용
+    public void TakeDamage(float damage, SpellData spell = null)
     {
         if (isDead) return;
 
@@ -247,6 +278,10 @@ public class BossController : MonoBehaviour
     private IEnumerator DieRoutine()
     {
         isDead = true;
+
+        // [추가] 죽는 순간 조준 대상에서 제외 (쓰러지는 동안 다시 조준되지 않게)
+        Targets.Unregister(this);
+
         Debug.Log("보스 처치!");
         UpdateHpBar(true);
         if (hpBarRoot != null) hpBarRoot.SetActive(false);
