@@ -1222,6 +1222,26 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: volume
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: clickSound
+      value: 
+      objectReference: {fileID: 8300000, guid: c6600c5491e54a044b5fa6d406a6e20b, type: 3}
+    - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: hoverSound
+      value: 
+      objectReference: {fileID: 8300000, guid: ebb03b2b009894845b81a64051a5c698, type: 3}
+    - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: toggleSound
+      value: 
+      objectReference: {fileID: 8300000, guid: 41c5c2b983676c14abbebce504e00d9a, type: 3}
+    - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: keepAcrossScenes
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3308102033817632925, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
