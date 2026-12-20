@@ -25,6 +25,11 @@ public class GameManager : MonoBehaviour
     [Header("스펠")]
     [SerializeField] private SpellDatabase spellDatabase;   // 시작 스펠을 꺼낼 전체 스펠 목록
     public SpellDatabase SpellDatabase => spellDatabase;
+
+    // [추가] 점수 규칙 (세부 값은 나중에 조정)
+    [Header("점수")]
+    [SerializeField] private int killScore = 100;           // 몬스터 1마리 처치 점수
+
     [Header("페이드")]
     [SerializeField] private float fadeTime = 0.4f;
 
@@ -143,7 +148,7 @@ public class GameManager : MonoBehaviour
     private void OnEnemyKilled(Monster monster)
     {
         if (State != GameState.Playing) return;   // 컷신 중 정리된 몬스터는 점수 X
-        Run?.AddKill();
+        Run?.AddKill(killScore);                  // [변경] 처치 수 +1, 점수 +killScore
     }
 
     // ===== 씬 이동 =====
