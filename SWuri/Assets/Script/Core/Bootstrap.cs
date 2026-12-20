@@ -2,17 +2,23 @@
 // 게임 시작 시 Resources/Managers를 1번 생성. 씬 바뀌어도 유지. 이미 있을 시 만들지 않음.
 using UnityEngine;
 
-public class Bootstrap : MonoBehaviour
+public static class Bootstrap
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    private const string PrefabPath = "Managers";   // Assets/Resources/Managers.prefab
 
-    // Update is called once per frame
-    void Update()
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void CreateManagers()
     {
-        
+        if (Managers.Instance != null) return;
+
+        GameObject prefab = Resources.Load<GameObject>(PrefabPath);
+        if (prefab == null)
+        {
+            Debug.LogError("[Bootstrap] Assets/Resources/Managers.prefab 을 찾을 수 없습니다.");
+            return;
+        }
+
+        GameObject go = Object.Instantiate(prefab);
+        go.name = prefab.name;   // "(Clone)" 없이 보이게
     }
 }
