@@ -36,8 +36,14 @@ public class Monster : MonoBehaviour
 
     [Header("길찾기 몸 크기 (공룡처럼 큰 몬스터는 키우기)")]
     public float bodyRadius = 0.5f;
-    public float approachSpread = 25f; // 플레이어 앞쪽 몇 도 범위로 흩어져서 다가올지 (0이면 정면 한 점으로 모임)
+    public float wander = 0.6f;       // 직진 모드에서 좌우로 살짝 흔들리며 걷는 폭 (0이면 일직선)
+    public bool useNavMesh = false;  // 끄면(기본) 길찾기 없이 플레이어 앞으로 곧장 걸어옴
+    public float approachSpread = 45f; // 플레이어 앞쪽 몇 도 범위로 흩어져서 다가올지 (0이면 정면 한 점으로 모임)
     public bool avoidOthers = false; // 체크하면 몬스터끼리 비켜감 (여럿이 몰리면 덜덜 떨 수 있음)
+
+    [Header("눈사람처럼 맵에 붙어 있는 물체 피하기")]
+    public float maxStepUp = 0.6f;    // 이보다 갑자기 높아지는 곳(눈사람 등)은 밟고 올라가지 않음
+    public float avoidRadius = 1.5f;  // Tag가 'Avoid'인 빈 오브젝트 주변 이 반경은 돌아서 지나감
 
     [Header("처치 시 드랍 (낱말 두루마리 프리팹, 없으면 비워두기)")]
     public GameObject dropPrefab;
@@ -89,6 +95,16 @@ public class Monster : MonoBehaviour
         // 소환된 자리에서 가장 가까운 NavMesh 위로 옮기기
         Rigidbody rb0 = GetComponent<Rigidbody>();
         if (rb0 != null) { rb0.isKinematic = true; rb0.useGravity = false; }
+
+        // 길찾기를 안 쓰면 그냥 직진 모드
+        if (!useNavMesh)
+        {
+            NavMeshAgent a0 = GetComponent<NavMeshAgent>();
+            if (a0 != null) a0.enabled = false;
+            agent = null;
+            SnapToGround();
+            return;
+        }
 
         if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 5f, NavMesh.AllAreas))
         {
@@ -248,44 +264,105 @@ public class Monster : MonoBehaviour
         float dist = toT.magnitude;
         float reach = attackRange + bodyRadius + targetRadius;
         bool attacking = Time.time - lastAttackTime < attackAnimTime;
-        TurnTowards(toT, 6f);
 
         if (dist > reach)
         {
+            // 플레이어 정면 한 점이 아니라, 몬스터마다 다른 각도의 자리를 향해 퍼져서 다가오기
+            Vector3 goal = target.position + Quaternion.Euler(0f, approachAngle, 0f) * approachDir * reach * 0.9f;
+            Vector3 toGoal = goal - transform.position; toGoal.y = 0f;
+            Vector3 dir = toGoal.sqrMagnitude > 0.01f ? toGoal.normalized : toT.normalized;
+            dir = AvoidMarkers(dir);
+
+            TurnTowards(dir, 5f);
             if (!attacking)
             {
-                transform.position += toT.normalized * moveSpeed * Time.deltaTime;
+                transform.position += dir * moveSpeed * Time.deltaTime;
+
+                // 좌우로 살짝 흔들리며 걷기 (멀리 있을수록 크게, 가까워지면 줄어듦)
+                float w = wander + (wiggle ? swayAmount : 0f);
+                if (w > 0f)
+                {
+                    float near = Mathf.Clamp01((dist - reach) / 4f);
+                    float sway = Mathf.Sin(Time.time * 1.5f + bobOffset) * w * near;
+                    Vector3 side = Vector3.Cross(Vector3.up, dir);
+                    transform.position += side * (sway - lastSway);
+                    lastSway = sway;
+                }
+
                 SnapToGround();
                 Play(walkState);
             }
         }
-        else if (Time.time - lastAttackTime >= attackCooldown)
+        else
         {
-            lastAttackTime = Time.time;
-            Play(attackState, true);
-            target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
-        }
-        else if (!attacking)
-        {
-            Play(idleState);
+            TurnTowards(toT, 6f);
+            if (Time.time - lastAttackTime >= attackCooldown)
+            {
+                lastAttackTime = Time.time;
+                Play(attackState, true);
+                target.SendMessage("TakeDamage", attackDamage, SendMessageOptions.DontRequireReceiver);
+            }
+            else if (!attacking)
+            {
+                Play(idleState);
+            }
         }
         if (flying) SnapToGround();
     }
 
+    float lastGroundY = float.NaN;
     void SnapToGround()
     {
         Vector3 origin = transform.position + Vector3.up * 3f;
-        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 20f, ~0, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 30f, ~0, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit h in hits)
         {
             if (h.collider.GetComponentInParent<Monster>() != null) continue;
             if (target != null && h.collider.transform.IsChildOf(target.root)) continue;
+            // 맵에 붙어 있는 눈사람처럼 갑자기 높아지는 곳은 밟지 않음
+            if (!float.IsNaN(lastGroundY) && h.point.y > lastGroundY + maxStepUp) continue;
+
+            lastGroundY = h.point.y;
             Vector3 p = transform.position;
             p.y = h.point.y + (flying ? flyHeight + Mathf.Sin(Time.time * bobSpeed + bobOffset) * bobAmount : 0f);
             transform.position = p;
             return;
         }
+    }
+
+    // Tag가 'Avoid'인 빈 오브젝트(눈사람 위치 표시) 근처면 옆으로 돌아가기
+    Transform[] avoidList;
+    Vector3 AvoidMarkers(Vector3 dir)
+    {
+        if (avoidList == null)
+        {
+            try
+            {
+                GameObject[] objs = GameObject.FindGameObjectsWithTag("Avoid");
+                avoidList = new Transform[objs.Length];
+                for (int i = 0; i < objs.Length; i++) avoidList[i] = objs[i].transform;
+            }
+            catch (UnityException) { avoidList = new Transform[0]; } // Avoid 태그가 없으면 무시
+        }
+
+        foreach (Transform o in avoidList)
+        {
+            if (o == null) continue;
+            Vector3 toO = o.position - transform.position; toO.y = 0f;
+            float d = toO.magnitude;
+            float r = avoidRadius + bodyRadius;
+            if (d < 0.01f || d > r + 2f) continue;
+            if (Vector3.Dot(dir, toO) <= 0f && d > r) continue; // 이미 지나쳤으면 무시
+
+            Vector3 side = Vector3.Cross(Vector3.up, toO / d);
+            if (Vector3.Dot(side, dir) < 0f) side = -side;     // 가까운 쪽으로 돌기
+            float w = Mathf.Clamp01((r + 2f - d) / 2f);
+            dir += side * w * 2f;
+            if (d < r) dir -= (toO / d) * 2f;                    // 너무 가까우면 밀려나기
+        }
+        dir.y = 0f;
+        return dir.sqrMagnitude > 0.0001f ? dir.normalized : transform.forward;
     }
 
     void TurnTowards(Vector3 dir, float speed)

@@ -134,7 +134,7 @@ MonoBehaviour:
   attackState: gesture-negative
   attackAnimTime: 0.8
   flying: 1
-  flyHeight: 1.5
+  flyHeight: 3
   bobAmount: 0.25
   bobSpeed: 3
   wiggle: 0
@@ -142,6 +142,8 @@ MonoBehaviour:
   wiggleSpeed: 6
   swayAmount: 0.3
   bodyRadius: 0.5
+  wander: 0.6
+  useNavMesh: 0
   approachSpread: 25
   avoidOthers: 0
   dropPrefab: {fileID: 0}
