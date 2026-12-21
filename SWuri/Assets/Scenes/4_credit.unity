@@ -892,7 +892,7 @@ MonoBehaviour:
   bgmKey: 4_credit
   stopBgmIfEmpty: 0
   fadeDuration: 1.2
-  changeAmbience: 0
+  changeAmbience: 1
   ambienceClip: {fileID: 0}
   ambienceTrackVolume: 0
 --- !u!4 &1871097931
