@@ -25,13 +25,13 @@ public class SkillSlotUI : MonoBehaviour
         {
             nameText.text = data.spellName;
             // 발음: 로마자 (외국인 학습자가 읽을 수 있게). 에셋 끝에 탭 문자가 들어간 경우가 있어 Trim
-            voiceText.text = $"voice: {(data.pronunciation ?? "").Trim()}";
+            voiceText.text = $"{(data.pronunciation ?? "").Trim()}";
             freeText.text = $"DMG: {data.baseDamage:0}";
         }
         else
         {
             nameText.text = showLockedName ? data.spellName : "???";
-            voiceText.text = "voice: ???";
+            voiceText.text = "???";
             freeText.text = $"Tier {data.tier}";   // 어느 단계 스펠인지만 힌트
         }
     }
