@@ -271,10 +271,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 37c896f5a700342d2a6a107e87f6fe04, type: 3}
     volume: 1
   - key: 3_boss
-    clip: {fileID: 8300000, guid: e206d0024538a4d4ca202c68bb83ba09, type: 3}
+    clip: {fileID: 8300000, guid: 20691df766df3452cbc2c1637ca1825b, type: 3}
     volume: 1
   - key: 4_credit
-    clip: {fileID: 8300000, guid: 69f3e2be1aff54086abca0784a7e4c78, type: 3}
+    clip: {fileID: 8300000, guid: 6d7d04965e61c4f92be54887307d9432, type: 3}
     volume: 1
   playOnStartKey: 0_intro
   bgmVolume: 0.5
@@ -1240,7 +1240,7 @@ PrefabInstance:
       objectReference: {fileID: 8300000, guid: f1953c6e53d5944a989fee24d9678447, type: 3}
     - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: keepAcrossScenes
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3308102033817632925, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1465,6 +1465,8 @@ MonoBehaviour:
   seatOffset: {x: 0, y: 0.8, z: 0}
   transitionDelay: 0.4
   nextSceneName: 2_boating
+  clearPopup: {fileID: 0}
+  titleSceneName: 0_intro
 --- !u!4 &1644892736
 Transform:
   m_ObjectHideFlags: 0
