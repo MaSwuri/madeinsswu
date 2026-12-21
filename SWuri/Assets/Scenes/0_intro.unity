@@ -1229,15 +1229,15 @@ PrefabInstance:
     - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: clickSound
       value: 
-      objectReference: {fileID: 8300000, guid: c6600c5491e54a044b5fa6d406a6e20b, type: 3}
+      objectReference: {fileID: 8300000, guid: da29c9c10b6814dfca7cd99ca00abb2e, type: 3}
     - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: hoverSound
       value: 
-      objectReference: {fileID: 8300000, guid: ebb03b2b009894845b81a64051a5c698, type: 3}
+      objectReference: {fileID: 8300000, guid: 5a8c38913656340229d1da8f13188ca3, type: 3}
     - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: toggleSound
       value: 
-      objectReference: {fileID: 8300000, guid: 41c5c2b983676c14abbebce504e00d9a, type: 3}
+      objectReference: {fileID: 8300000, guid: f1953c6e53d5944a989fee24d9678447, type: 3}
     - target: {fileID: 2929154248745731135, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: keepAcrossScenes
       value: 0
