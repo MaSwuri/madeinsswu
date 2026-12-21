@@ -141,6 +141,8 @@ __pycache__/
 *.wav.meta
 !SWuri/Assets/Sounds/**/*.wav
 !SWuri/Assets/Sounds/**/*.wav.meta
+!SWuri/Assets/In_Use/**/*.wav
+!SWuri/Assets/In_Use/**/*.wav.meta
 
 # Server
 Server/build/
