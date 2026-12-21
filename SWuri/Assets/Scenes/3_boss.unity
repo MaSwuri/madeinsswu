@@ -1630,6 +1630,7 @@ MonoBehaviour:
   projectileSpeed: 12
   projectileLifeTime: 4
   aimPointOverride: {fileID: 0}
+  hitboxScale: 1.2
   visualModel: {fileID: 1936805762}
   nextSceneOnDeath: 
   deathDelay: 1.5
@@ -2541,7 +2542,7 @@ GameObject:
   - component: {fileID: 1016687960}
   - component: {fileID: 1016687959}
   m_Layer: 0
-  m_Name: SceneBgmTrigger
+  m_Name: BgmTrigger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2562,7 +2563,7 @@ MonoBehaviour:
   bgmKey: 3_boss
   stopBgmIfEmpty: 0
   fadeDuration: 1.2
-  changeAmbience: 0
+  changeAmbience: 1
   ambienceClip: {fileID: 0}
   ambienceTrackVolume: 0
 --- !u!4 &1016687960

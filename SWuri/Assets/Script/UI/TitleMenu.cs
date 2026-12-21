@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-// 타이틀 화면: 팝업이 열리면 타이틀 숨김, 종료 버튼
+// 타이틀 화면: 팝업이 열리면 타이틀 숨김, 시작·이어하기·종료 버튼
 public class TitleMenu : MonoBehaviour
 {
     [Header("팝업이 열리면 숨길 대상")]
@@ -31,6 +31,20 @@ public class TitleMenu : MonoBehaviour
         if (ui == null) return;
         ui.PanelOpened -= OnPanelOpened;
         ui.PanelClosed -= OnPanelClosed;
+    }
+
+    // START 버튼 (새 게임)
+    public void OnClickStart()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.StartNewGame();
+    }
+
+    // CONTINUE 버튼 (이어하기)
+    public void OnClickContinue()
+    {
+        if (GameManager.Instance != null)
+            GameManager.Instance.ContinueGame();
     }
 
     // QUIT 버튼
