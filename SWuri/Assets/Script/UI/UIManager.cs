@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // 팝업 종류
-public enum PanelType { SkillBook, Setting, GameOver }
+public enum PanelType { SkillBook, Setting, GameOver, StageClear }
 
 // 팝업·페이드 관리 (씬이 바뀌어도 유지). 커서는 GameManager가 담당
 public class UIManager : MonoBehaviour
@@ -16,6 +16,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private PopupPanel skillBookPanel;
     [SerializeField] private PopupPanel settingPanel;
     [SerializeField] private PopupPanel gameOverPanel;
+    [SerializeField] private PopupPanel clearPopUpPanel;
 
     [Header("페이드 (비워 두면 자동 생성)")]
     [SerializeField] private Image fadeImage;
@@ -30,7 +31,6 @@ public class UIManager : MonoBehaviour
 
     private PopupPanel current;
     private Coroutine fadeRoutine;
-    // [커서] savedLockState, savedCursorVisible 필드 삭제
 
     // Managers가 가장 먼저 호출 (중복 방지·DontDestroyOnLoad는 Managers가 처리)
     public void Init()
@@ -40,6 +40,7 @@ public class UIManager : MonoBehaviour
         RegisterPanel(skillBookPanel, "Skill Book Panel");
         RegisterPanel(settingPanel, "Setting Panel");
         RegisterPanel(gameOverPanel, "Game Over Panel");
+        RegisterPanel(clearPopUpPanel, "Clear Pop Up Panel");
 
         if (fadeImage == null) fadeImage = CreateFadeImage();
         SetFadeAlpha(0f);
@@ -83,7 +84,7 @@ public class UIManager : MonoBehaviour
     }
 
     // ===== 팝업 =====
-    // force: 잠금 중에도 열기 (게임 오버)
+    // force: 잠금 중에도 열기 (게임 오버, 스테이지 클리어)
     public void Open(PanelType type, bool force = false)
     {
         if (!force && (IsLocked || IsFading)) return;
@@ -91,7 +92,7 @@ public class UIManager : MonoBehaviour
         PopupPanel target = GetPanel(type);
         if (target == null || current == target) return;
 
-        if (current != null) current.Hide();   // 다른 팝업과 교체 ([커서] 저장 코드 삭제)
+        if (current != null) current.Hide();   // 다른 팝업과 교체
 
         current = target;
         current.Open();
@@ -112,7 +113,7 @@ public class UIManager : MonoBehaviour
     // 팝업이 닫혔을 때 (X, ESC, Close 공통)
     private void HandleClosed()
     {
-        current = null;                        // [커서] RestoreCursor() 삭제
+        current = null;
         PanelClosed?.Invoke();
     }
 
@@ -123,11 +124,10 @@ public class UIManager : MonoBehaviour
             case PanelType.SkillBook: return skillBookPanel;
             case PanelType.Setting: return settingPanel;
             case PanelType.GameOver: return gameOverPanel;
+            case PanelType.StageClear: return clearPopUpPanel;
             default: return null;
         }
     }
-
-    // [커서] SaveAndShowCursor(), RestoreCursor() 메서드 삭제
 
     // 씬이 바뀌면 열린 팝업 숨김
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
