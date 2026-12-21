@@ -21,7 +21,8 @@ public class ScorePopup : MonoBehaviour
     private static readonly Color GrassColor  = new Color(0.45f, 0.9f, 0.35f); // 초록
     private static readonly Color NormalColor = Color.white;                   // 노말
 
-    private static Color ElementColor(MagicElement e) => e switch
+    // 속성별 색 (조준점 CrosshairUI도 같은 색을 씀)
+    public static Color ElementColor(MagicElement e) => e switch
     {
         MagicElement.Water => WaterColor,
         MagicElement.Fire => FireColor,

@@ -50,6 +50,12 @@ public class GameManager : MonoBehaviour
     public event Action<GameState> StateChanged;
 
     private bool isLoading;
+    private const string SavedStageKey = "SavedStageIndex";
+
+    // 저장된 스테이지 번호 (없으면 0 = 처음)
+    public int SavedStageIndex => PlayerPrefs.GetInt(SavedStageKey, 0);
+    public bool HasSave => PlayerPrefs.HasKey(SavedStageKey);
+
     private bool restarting;   // [추가] 다시 하기로 같은 씬을 여는 중 (스테이지 점수 되돌리기용)
 
     // 새 판 데이터: 기본 스펠(unlockedByDefault)을 배운 상태로 시작
@@ -192,18 +198,78 @@ public class GameManager : MonoBehaviour
         return Mathf.RoundToInt(killScore * affinity * tier);
     }
 
+    // 다음 스테이지 진행도 저장 (클리어 팝업에서 메인 갈 때 호출)
+    public void SaveNextStageProgress()
+    {
+        int next = CurrentStageIndex + 1;
+        if (next < stages.Count)
+        {
+            PlayerPrefs.SetInt(SavedStageKey, next);
+            PlayerPrefs.Save();
+        }
+    }
+
+    // 진행도 초기화 (엔딩 보거나 새 게임 시작할 때)
+    public void ClearSave()
+    {
+        PlayerPrefs.DeleteKey(SavedStageKey);
+        PlayerPrefs.Save();
+    }
+
+
     // ===== 씬 이동 =====
+    // 새 게임 시작: 저장된 진행도 지우고 stages[0]부터
     public void StartNewGame()
     {
-        Run = CreateRun();                      // 새 판 시작
+        ClearSave();
+        Run = CreateRun();
         if (stages.Count > 0) LoadScene(stages[0].sceneName);
     }
 
+    // 이어하기: 저장된 스테이지부터 시작 (없으면 처음부터)
+    public void ContinueGame()
+    {
+        if (!HasSave) return;
+
+        Run = CreateRun();
+        int idx = Mathf.Clamp(SavedStageIndex, 0, stages.Count - 1);
+        if (stages.Count > 0) LoadScene(stages[idx].sceneName);
+    }
+
+    // 현재 스테이지 진행도 저장 (설정창에서 메인으로 나갈 때 호출)
+    public void SaveCurrentStageAndGoToTitle()
+    {
+        if (CurrentStageIndex >= 0)
+        {
+            PlayerPrefs.SetInt(SavedStageKey, CurrentStageIndex);
+            PlayerPrefs.Save();
+        }
+        GoToTitle();
+    }
+
+
+    // 다음 스테이지로 이동할 때도 자동 저장
     public void LoadNextStage()
     {
         int next = CurrentStageIndex + 1;
-        if (next < stages.Count) LoadScene(stages[next].sceneName);
-        else GoToTitle();
+        if (next < stages.Count)
+        {
+            PlayerPrefs.SetInt(SavedStageKey, next);
+            PlayerPrefs.Save();
+            LoadScene(stages[next].sceneName);
+        }
+        else
+        {
+            ClearSave(); // 다 깼으면 저장 초기화
+            GoToTitle();
+        }
+    }
+
+    // 클리어 팝업의 [MAIN MENU] 버튼용: 저장하고 메인으로
+    public void SaveAndGoToTitle()
+    {
+        SaveNextStageProgress();
+        GoToTitle();
     }
 
     // 다시 하기: Run은 그대로 유지 (배운 스펠 유지), 점수·처치 수만 이번 스테이지 시작 값으로 되돌림
