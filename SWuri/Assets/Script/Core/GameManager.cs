@@ -229,6 +229,8 @@ public class GameManager : MonoBehaviour
     // 이어하기: 저장된 스테이지부터 시작 (없으면 처음부터)
     public void ContinueGame()
     {
+        if (!HasSave) return;
+
         Run = CreateRun();
         int idx = Mathf.Clamp(SavedStageIndex, 0, stages.Count - 1);
         if (stages.Count > 0) LoadScene(stages[idx].sceneName);

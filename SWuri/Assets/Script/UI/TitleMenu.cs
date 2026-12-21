@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -10,9 +11,12 @@ public class TitleMenu : MonoBehaviour
     [SerializeField] private GameObject titleLogo;
     [SerializeField] private GameObject mainMenu;
 
+    [Header("이어하기 버튼 (세이브 없으면 비활성화)")]
+    [SerializeField] private Button continueButton;
+
     private UIManager ui;
 
-    // 팝업 이벤트 구독
+    // 팝업 이벤트 구독 및 이어하기 버튼 상태 갱신
     private void Start()
     {
         ui = UIManager.Instance;
@@ -23,6 +27,8 @@ public class TitleMenu : MonoBehaviour
         }
         ui.PanelOpened += OnPanelOpened;
         ui.PanelClosed += OnPanelClosed;
+
+        UpdateContinueButton();
     }
 
     // 구독 해제 (UIManager는 씬이 바뀌어도 남음)
@@ -31,6 +37,18 @@ public class TitleMenu : MonoBehaviour
         if (ui == null) return;
         ui.PanelOpened -= OnPanelOpened;
         ui.PanelClosed -= OnPanelClosed;
+    }
+
+    // 세이브 유무에 따라 CONTINUE 버튼 활성화/비활성화
+    private void UpdateContinueButton()
+    {
+        if (continueButton == null || GameManager.Instance == null) return;
+
+        // 회색으로 비활성화 (클릭 불가)
+        continueButton.interactable = GameManager.Instance.HasSave;
+
+        // 아예 안 보이게 하고 싶다면 위 줄 대신 아래 줄 사용
+        // continueButton.gameObject.SetActive(GameManager.Instance.HasSave);
     }
 
     // START 버튼 (새 게임)

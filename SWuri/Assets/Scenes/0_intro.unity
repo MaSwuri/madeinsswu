@@ -1206,6 +1206,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 573392840909312253, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+      propertyPath: continueButton
+      value: 
+      objectReference: {fileID: 1154745900}
     - target: {fileID: 1260258583705474932, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1422,6 +1426,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62160f30c9f53b0468bfda7dc557dd36, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleMenu
+--- !u!114 &1154745900 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8272231625466698065, guid: e09e8c11c98be4b3fab524c3a246a72c, type: 3}
+  m_PrefabInstance: {fileID: 1108707968}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1235997301
 GameObject:
   m_ObjectHideFlags: 0
