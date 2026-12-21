@@ -2215,9 +2215,6 @@ MonoBehaviour:
   player: {fileID: 1553378096}
   seatOffset: {x: 0, y: 0.8, z: 0}
   transitionDelay: 0.4
-  nextSceneName: 2_boating
-  clearPopup: {fileID: 307621647}
-  titleSceneName: 0_intro
 --- !u!1 &862375246
 GameObject:
   m_ObjectHideFlags: 0
@@ -3047,7 +3044,7 @@ MonoBehaviour:
   maxDistance: 20
   frontReference: {fileID: 0}
   spawnInterval: 2
-  maxAlive: 10
+  maxAlive: 5
   totalToSpawn: 0
   spawnRadius: 1.5
   firstDelay: 0.1
