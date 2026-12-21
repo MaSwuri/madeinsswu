@@ -157,6 +157,7 @@ MonoBehaviour:
   attackRange: 1.5
   attackCooldown: 1.5
   attackDamage: 1
+  element: 1
   targetRadius: 0.5
   idleState: idle
   walkState: walk

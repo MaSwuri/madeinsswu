@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5856336641968506766}
   - component: {fileID: 2500743811266086416}
   - component: {fileID: 3703483137410791104}
+  - component: {fileID: 666009972256193791}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -59,6 +60,7 @@ MonoBehaviour:
   - sceneName: 4_credit
     startState: 6
   spellDatabase: {fileID: 11400000, guid: c3def5ec59264b545878c566b6c1312b, type: 2}
+  killScore: 100
   fadeTime: 0.4
 --- !u!114 &5856336641968506766
 MonoBehaviour:
@@ -102,6 +104,25 @@ MonoBehaviour:
   dropPrefab: {fileID: 8743653346017032876, guid: ddb7d93c8b634954a876cb79c17ad80b, type: 3}
   dropChance: 0.35
   pityKills: 3
+--- !u!114 &666009972256193791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681266394128154769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c80021e987eea4c83d211ca27e3a66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceService
+  serverUrl: ws://127.0.0.1:8000/ws/voice/cast
+  reconnectDelay: 3
+  pushToTalkKey: 324
+  maxTalkSeconds: 4.8
+  requestedSampleRate: 16000
+  chunkSeconds: 0.1
+  logMessages: 1
 --- !u!1001 &1434668202510011832
 PrefabInstance:
   m_ObjectHideFlags: 0
