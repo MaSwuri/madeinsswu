@@ -20,7 +20,11 @@ public class SpellCaster : MonoBehaviour
     [SerializeField] private bool requireUnlock = false;     // 켜면 RunState에서 해금된 스펠만 시전 (해금 방식 정해지면 사용)
 
     [Header("위치")]
-    [SerializeField] private Transform castPoint;            // 지팡이 끝 (투사체·빔·차지 시작점)
+    [SerializeField] private Transform castPoint;            // 지팡이 끝 (차지 이펙트 위치, 조준점 출발을 끄면 투사체·빔 시작점)
+    [Tooltip("켜면 투사체·빔이 지팡이 끝이 아니라 화면 가운데 조준점에서 출발")]
+    [SerializeField] private bool castFromCrosshair = true;  // [추가]
+    [Tooltip("조준점 출발일 때 카메라 앞 몇 m에서 생길지 (너무 가까우면 화면을 가림)")]
+    [SerializeField, Min(0.3f)] private float crosshairLaunchDistance = 1.5f;  // [추가]
     [SerializeField] private float missDistance = 30f;       // 타겟이 없을 때 날아갈 최대 거리
 
     [Header("시전")]
@@ -49,12 +53,14 @@ public class SpellCaster : MonoBehaviour
     private float cooldownTimer;
 
     // 한 번의 시전이 노리는 곳
-    // - 타겟이 살아 있으면 계속 몸 중심을 따라감
+    // - [변경] 타겟이 있으면 "시전 순간 조준점이 가리키던 몸 위의 지점"을 노리고, 타겟이 움직이면 그 지점을 따라감
+    //   (몸 중심 + 시전 순간의 차이 offset. 예: 머리를 조준했으면 계속 머리 쪽으로 날아감)
     // - 타겟이 죽었거나 처음부터 없으면(빗나감) 마지막 위치에 고정
     private class AimInfo
     {
         public ITargetable target;
         public Vector3 last;
+        public Vector3 offset;   // [추가] 몸 중심(AimPoint) → 조준점이 가리킨 지점
 
         public bool CanHit => target != null && !target.IsDead;
 
@@ -62,7 +68,7 @@ public class SpellCaster : MonoBehaviour
         {
             get
             {
-                if (CanHit) last = target.AimPoint;
+                if (CanHit) last = target.AimPoint + offset;
                 return last;
             }
         }
@@ -137,23 +143,43 @@ public class SpellCaster : MonoBehaviour
         return true;
     }
 
+    // [추가] 투사체·빔이 출발하는 곳
+    // - castFromCrosshair 켜짐: 화면 가운데(조준점)에서 카메라 앞 crosshairLaunchDistance m
+    //   → 조준점에서 나가 조준점이 가리키는 곳으로 날아가서, 화면에서는 조준점 위를 따라 날아가는 것처럼 보임
+    // - 꺼짐 또는 카메라 없음: 지팡이 끝(castPoint)
+    private Vector3 LaunchPoint()
+    {
+        Camera cam = Camera.main;
+        if (!castFromCrosshair || cam == null) return castPoint.position;
+        return cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f)).GetPoint(crosshairLaunchDistance);
+    }
+
     // 노릴 곳 정하기: 조준 중인 몬스터 → 없으면 화면 가운데 방향의 지형·허공
     private AimInfo MakeAim()
     {
         AimInfo aim = new AimInfo();
         if (AimTargeter.Instance != null) aim.target = AimTargeter.Instance.Current;
 
+        // 화면 가운데(조준점)에서 나가는 레이
+        Camera cam = Camera.main;
+        Ray ray = cam != null ? cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
+                              : new Ray(castPoint.position, castPoint.forward);
+
         if (aim.CanHit)
         {
-            aim.last = aim.target.AimPoint;
+            // [변경] 몸 중심 대신 조준점이 가리키는 지점을 노림
+            // - 조준점 레이 위에서 몸 중심과 같은 깊이의 점 = 화면에서 조준점과 겹쳐 보이는 위치
+            // - 조준점이 몸 가장자리 밖(조준 원 여유 범위)이면 히트박스 상자 안의 가장 가까운 점으로 당김
+            Vector3 center = aim.target.AimPoint;
+            Vector3 p = ray.GetPoint(Mathf.Max(0f, Vector3.Dot(center - ray.origin, ray.direction)));
+            if (aim.target is IAimBounds ab) p = ab.AimBounds.ClosestPoint(p);
+            aim.offset = p - center;
+            aim.last = p;
             return aim;
         }
 
         // 빗나감: 화면 가운데에서 쏜 레이가 처음 닿는 단단한 곳, 없으면 missDistance 앞
         aim.target = null;
-        Camera cam = Camera.main;
-        Ray ray = cam != null ? cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f))
-                              : new Ray(castPoint.position, castPoint.forward);
         aim.last = ray.GetPoint(missDistance);
 
         RaycastHit[] hits = Physics.RaycastAll(ray, missDistance, ~0, QueryTriggerInteraction.Ignore);
@@ -176,9 +202,10 @@ public class SpellCaster : MonoBehaviour
     {
         if (s.projectilePrefab == null) { Debug.LogWarning($"[{s.spellName}] projectilePrefab이 비어 있습니다."); return false; }
 
-        Vector3 dir = aim.Point - castPoint.position;
+        Vector3 start = LaunchPoint();   // [변경] 조준점(화면 가운데)에서 출발
+        Vector3 dir = aim.Point - start;
         Quaternion rot = dir.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(dir) : castPoint.rotation;
-        GameObject p = Instantiate(s.projectilePrefab, castPoint.position, rot);
+        GameObject p = Instantiate(s.projectilePrefab, start, rot);
         EffectUtil.Scale(p, projectileScale);
         StartCoroutine(FlyProjectile(p, s, aim));
         return true;
@@ -241,7 +268,7 @@ public class SpellCaster : MonoBehaviour
     {
         if (s.beamPrefab == null) { Debug.LogWarning($"[{s.spellName}] beamPrefab이 비어 있습니다."); return false; }
 
-        GameObject beam = Instantiate(s.beamPrefab, castPoint.position, Quaternion.identity);
+        GameObject beam = Instantiate(s.beamPrefab, LaunchPoint(), Quaternion.identity);
         Vector3 baseScale = beam.transform.localScale;
         if (s.beamLength > 0f)
         {
@@ -273,8 +300,9 @@ public class SpellCaster : MonoBehaviour
 
     private void AimBeam(GameObject beam, SpellData s, Vector3 baseScale, AimInfo aim)
     {
-        beam.transform.position = castPoint.position;
-        Vector3 dir = aim.Point - castPoint.position;
+        Vector3 start = LaunchPoint();   // [변경] 조준점(화면 가운데)에서 출발
+        beam.transform.position = start;
+        Vector3 dir = aim.Point - start;
         if (dir.sqrMagnitude < 0.0001f) return;
 
         Quaternion offset = Quaternion.Euler(s.beamRotationOffset);
