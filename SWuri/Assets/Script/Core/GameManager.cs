@@ -20,6 +20,7 @@ public class GameManager : MonoBehaviour
 
     [Header("씬 흐름")]
     [SerializeField] private string titleSceneName = "0_intro";
+    [SerializeField] private string creditSceneName = "4_credit";
     [SerializeField] private List<StageInfo> stages = new List<StageInfo>();
 
     [Header("스펠")]
@@ -216,7 +217,6 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-
     // ===== 씬 이동 =====
     // 새 게임 시작: 저장된 진행도 지우고 stages[0]부터
     public void StartNewGame()
@@ -226,7 +226,7 @@ public class GameManager : MonoBehaviour
         if (stages.Count > 0) LoadScene(stages[0].sceneName);
     }
 
-    // 이어하기: 저장된 스테이지부터 시작 (없으면 처음부터)
+    // 이어하기: 저장된 스테이지가 있을 때만 시작
     public void ContinueGame()
     {
         if (!HasSave) return;
@@ -246,7 +246,6 @@ public class GameManager : MonoBehaviour
         }
         GoToTitle();
     }
-
 
     // 다음 스테이지로 이동할 때도 자동 저장
     public void LoadNextStage()
@@ -320,6 +319,13 @@ public class GameManager : MonoBehaviour
         else
         {
             CurrentStageIndex = stages.FindIndex(s => s.sceneName == scene.name);
+
+            // 크레딧 씬에 진입하면 세이브 초기화 (이어하기 비활성화)
+            if (scene.name == creditSceneName)
+            {
+                ClearSave();
+            }
+
             if (CurrentStageIndex < 0)
                 Debug.LogWarning($"[GameManager] '{scene.name}'이 Stages에 없어 Playing으로 시작합니다.", this);
 
