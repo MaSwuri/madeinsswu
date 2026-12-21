@@ -15,6 +15,13 @@ public class RunState
     public int Score { get; private set; }                        // 판 전체 점수
     public float StartTime { get; }                               // 판 시작 시각 (플레이 시간 계산용)
 
+    // [추가] 스테이지 점수: 이번 스테이지에서 얻은 점수 (목표 점수 판정용)
+    // - 스테이지 씬이 처음 열릴 때 BeginStage()로 시작 값을 기억
+    // - 다시 하기로 같은 씬을 열면 ResetStage()로 그 값으로 되돌림 (실패한 시도의 점수가 남지 않게)
+    private int stageStartScore;
+    private int stageStartKills;
+    public int StageScore => Score - stageStartScore;
+
     public RunState(IEnumerable<SpellData> startSpells = null)
     {
         StartTime = Time.time;
@@ -39,6 +46,18 @@ public class RunState
     }
 
     public void AddScore(int amount) => Score += amount;
+
+    public void BeginStage()
+    {
+        stageStartScore = Score;
+        stageStartKills = Kills;
+    }
+
+    public void ResetStage()
+    {
+        Score = stageStartScore;
+        Kills = stageStartKills;
+    }
 
     private bool AddSpell(SpellData spell)
     {

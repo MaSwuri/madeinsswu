@@ -5,7 +5,7 @@ using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
 // [변경] ITargetable 구현: 몬스터처럼 조준점에 들어오면 타겟이 되고, SpellCaster의 스펠을 맞음
-public class BossController : MonoBehaviour, ITargetable
+public class BossController : MonoBehaviour, ITargetable, IAimBounds
 {
     [Header("보스 체력")]
     public float maxHp = 200f;
@@ -47,6 +47,9 @@ public class BossController : MonoBehaviour, ITargetable
     [Header("조준 (선택)")]
     [Tooltip("스펠이 노릴 지점 (가슴 등). 비우면 몸 충돌체(CharacterController)의 중심")]
     public Transform aimPointOverride;  // 보스 모델이 커서 충돌체 중심이 어색하면 빈 오브젝트를 넣음
+    // [추가] 몬스터와 같은 몸 전체 상자 히트박스
+    [Tooltip("몸 모델 크기 대비 조준 히트박스 배율. 1 = 몸 크기 그대로, 키울수록 조준이 쉬워짐")]
+    [Min(0.1f)] public float hitboxScale = 1.2f;
 
     [Header("피격 연출 (선택)")]
     public Transform visualModel;       // 보스 3D 메시 자식을 연결하면 충돌체 크기를 건드리지 않음
@@ -84,6 +87,44 @@ public class BossController : MonoBehaviour, ITargetable
             if (controller != null && controller.enabled) return controller.bounds.center;
             return transform.position + Vector3.up * 1.5f;
         }
+    }
+
+    // [추가] 조준 히트박스: 몸 모델(visualModel, 없으면 보스 전체)의 메시를 감싸는 상자 × hitboxScale
+    // - 메시가 없으면 CharacterController, 그것도 꺼졌으면 AimPoint 주변 2m 상자
+    // - 스펠이 날아가는 지점은 그대로 AimPoint (aimPointOverride → 충돌체 중심)
+    private Renderer[] bodyRenderers;
+    public Bounds AimBounds
+    {
+        get
+        {
+            if (bodyRenderers == null) CollectRenderers();
+            bool has = false;
+            Bounds b = default;
+            foreach (Renderer r in bodyRenderers)
+            {
+                if (r == null || !r.enabled) continue;
+                if (!has) { b = r.bounds; has = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (!has)
+            {
+                b = (controller != null && controller.enabled)
+                    ? controller.bounds
+                    : new Bounds(AimPoint, Vector3.one * 2f);
+            }
+            b.extents *= hitboxScale;
+            return b;
+        }
+    }
+
+    // 몸 메시만 모으기 (파티클·HP바 UI 등은 제외)
+    private void CollectRenderers()
+    {
+        Transform root = visualModel != null ? visualModel : transform;
+        var list = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+            if (r is MeshRenderer || r is SkinnedMeshRenderer) list.Add(r);
+        bodyRenderers = list.ToArray();
     }
 
     // [추가] 켜질 때 조준 대상 목록에 등록, 꺼질 때(Destroy 포함) 해제 (Monster와 같은 방식)
@@ -251,7 +292,7 @@ public class BossController : MonoBehaviour, ITargetable
     // [변경] IDamageable 형식: (데미지, 맞힌 스펠)
     // - SpellCaster가 TakeDamage(spell.baseDamage, spell)로 호출
     // - 기존 SpellProjectile의 TakeDamage(damage) 호출도 spell = null로 그대로 동작
-    // - spell은 지금 안 쓰지만 나중에 속성 상성(불 보스에 물 2배 등)에 사용
+    // - 보스는 속성이 없어서 spell은 쓰지 않음 (얻은 스펠의 데미지만 그대로 받음)
     public void TakeDamage(float damage, SpellData spell = null)
     {
         if (isDead) return;
@@ -295,6 +336,12 @@ public class BossController : MonoBehaviour, ITargetable
 
     void OnDrawGizmosSelected()
     {
+        // [추가] 조준 히트박스(초록 상자)와 스펠이 노리는 지점(초록 점)
+        Bounds hb = AimBounds;
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(hb.center, hb.size);
+        Gizmos.DrawSphere(AimPoint, 0.2f);
+
         if (!useBoundary) return;
 
         Vector3 center = boundaryCenter != null

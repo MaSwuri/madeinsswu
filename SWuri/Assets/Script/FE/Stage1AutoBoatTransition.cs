@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class Stage1AutoBoatTransition : MonoBehaviour
 {
@@ -14,11 +13,10 @@ public class Stage1AutoBoatTransition : MonoBehaviour
     public float approachSpeed = 7f;         // 다가오는 속도
     public bool faceMoveDirection = false;   // 배 방향이 이미 맞다면 체크 해제
 
-    [Header("2단계: 탑승 후 즉시 전환")]
+    [Header("2단계: 탑승 후 대기")]
     public Transform player;                 // Hierarchy의 Player
     public Vector3 seatOffset = new Vector3(0f, 0.8f, 0f); // 배 위 탑승 위치 보정
-    public float transitionDelay = 0.4f;     // 탑승 직후 2스테이지로 넘어가기 전 짧은 대기
-    public string nextSceneName = "2_boating";
+    public float transitionDelay = 0.4f;     // 탑승 직후 팝업이 뜨기 전 짧은 대기
 
     private bool isRunning = false;
 
@@ -57,10 +55,7 @@ public class Stage1AutoBoatTransition : MonoBehaviour
     {
         isRunning = true;
 
-        // [변경] 1. 플레이어를 먼저 배에 고정 (원래는 배 도착 후였음)
-        // - 플레이어는 이미 배 위에 서 있으므로 지금 위치 그대로 배의 자식으로 만듦
-        // - seatOffset으로 순간이동하지 않음 (worldPositionStays = true)
-        // - 이동·충돌을 꺼서 배가 움직이는 동안 미끄러지거나 떨어지지 않게 함
+        // 1. 플레이어를 먼저 배에 고정
         if (player != null)
         {
             CharacterController cc = player.GetComponent<CharacterController>();
@@ -72,7 +67,7 @@ public class Stage1AutoBoatTransition : MonoBehaviour
             player.SetParent(transform, true);
         }
 
-        // [변경] 2. 플레이어를 태운 채 배가 dockPoint(출발 목적지)로 떠남
+        // 2. 플레이어를 태운 채 배가 dockPoint(출발 목적지)로 떠남
         if (dockPoint != null)
         {
             while (Vector3.Distance(transform.position, dockPoint.position) > 0.08f)
@@ -93,9 +88,16 @@ public class Stage1AutoBoatTransition : MonoBehaviour
             transform.position = dockPoint.position;
         }
 
-        // 떠나는 모습을 잠깐 보여준 뒤 다음 스테이지로
+        // 떠나는 모습을 잠깐 보여준 뒤 클리어 선택 팝업 표시
         yield return new WaitForSeconds(transitionDelay);
 
-        GameEvents.RaiseStageCleared();   // 1_mob 끝 → GameManager가 2_boating으로
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.Open(PanelType.StageClear, true); // force: true로 잠금 중에도 열기
+        }
+        else
+        {
+            GameEvents.RaiseStageCleared();
+        }
     }
 }

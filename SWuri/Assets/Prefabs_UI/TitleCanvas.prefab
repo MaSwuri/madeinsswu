@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 8241166322751364916}
   - component: {fileID: 3792761601384371360}
   - component: {fileID: 573392840909312253}
-  - component: {fileID: 2929154248745731135}
   m_Layer: 5
   m_Name: TitleCanvas
   m_TagString: Untagged
@@ -119,23 +118,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleMenu
   titleLogo: {fileID: 7354879476624645219}
   mainMenu: {fileID: 7183342865712391928}
---- !u!114 &2929154248745731135
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 25717907743466511}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa4df5060745e448090b22d01a56f4d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSound
-  clickSound: {fileID: 0}
-  toggleSound: {fileID: 0}
-  hoverSound: {fileID: 0}
-  volume: 0.7
-  randomPitch: 1
 --- !u!1 &145235325874294764
 GameObject:
   m_ObjectHideFlags: 0

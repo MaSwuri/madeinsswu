@@ -5,7 +5,7 @@ using UnityEngine.AI;
 // 몬스터: NavMesh(길찾기)로 나무·집·바위를 피해서 플레이어에게 다가오고,
 // 가까워지면 공격, 체력이 0이 되면 사라지며 드랍
 // [변경] IDamageable 구현: 스펠·투사체가 Monster인지 Boss인지 몰라도 IDamageable로 데미지를 줄 수 있음
-public class Monster : MonoBehaviour, ITargetable
+public class Monster : MonoBehaviour, ITargetable, IAimBounds
 {
     [Header("능력치")]
     public int maxHp = 3;
@@ -13,6 +13,9 @@ public class Monster : MonoBehaviour, ITargetable
     public float attackRange = 1.5f;
     public float attackCooldown = 1.5f;
     public int attackDamage = 1;
+
+    [Header("속성 (스펠 상성: 물 → 불 → 풀 → 물)")]
+    public MagicElement element = MagicElement.Normal;
 
     [Header("공격 대상: 플레이어")]
     public float targetRadius = 0.5f;     // 플레이어 몸 반지름 (몬스터가 너무 파고들면 키우기)
@@ -51,7 +54,11 @@ public class Monster : MonoBehaviour, ITargetable
 
     [Header("눈사람처럼 맵에 붙어 있는 물체 피하기")]
     public float maxStepUp = 0.6f;    // 이보다 갑자기 높아지는 곳(눈사람 등)은 밟고 올라가지 않음
-    public float avoidRadius = 1.5f;  // Tag가 'Avoid'인 빈 오브젝트 주변 이 반경은 돌아서 지나감
+    public float avoidRadius = 1.5f;  // 태그가 'Avoid'인 빈 오브젝트 주변 이 반경은 돌아서 지나감
+
+    [Header("조준 히트박스 (몸 모델 전체 크기 기준)")]
+    [Tooltip("몸 모델 크기 대비 히트박스 배율. 1 = 몸 크기 그대로, 키울수록 조준이 쉬워짐")]
+    [Min(0.1f)] public float hitboxScale = 1.2f;
 
     [Header("처치 시 드랍 (낱말 두루마리 프리팹, 없으면 비워두기)")]
     public GameObject dropPrefab;
@@ -68,13 +75,51 @@ public class Monster : MonoBehaviour, ITargetable
     // [추가] IDamageable의 '죽었는지' 확인용.
     // StageDirector가 남은 몬스터를 정리할 때, 이미 쓰러지는 중인 몬스터를 건너뛰는 데 씀
     public bool IsDead => dead;
+    // [추가] 마지막 일격을 넣은 스펠 (점수 계산용). 스펠 없이 죽으면(정리·디버그 즉사) null
+    public SpellData KilledBy { get; private set; }
     // [추가] 조준점·스펠이 노릴 몸 중심
     // - 콜라이더 중심을 써서 벌(공중)·공룡(대형)처럼 크기가 달라도 몸 가운데를 노림
-    // - Start 전이거나 죽어서 콜라이더가 꺼졌으면 발밑에서 0.5 위
+    // - 시작 전이거나 죽어서 콜라이더가 꺼졌으면 발밑에서 0.5 위
+    // [변경] 콜라이더 중심이 발밑에 있는 프리팹이 많아서, 몸 모델(Renderer) 전체 상자의 중심을 노림
     Collider bodyCollider;
-    public Vector3 AimPoint =>
-        (bodyCollider != null && bodyCollider.enabled) ? bodyCollider.bounds.center
-                                                       : transform.position + Vector3.up * 0.5f;
+    Renderer[] bodyRenderers;
+    public Vector3 AimPoint => AimBounds.center;
+
+    // [추가] 조준 히트박스: 몸 모델 전체를 감싸는 상자 × hitboxScale
+    // - Renderer가 없으면 콜라이더, 그것도 없으면 발밑 0.5 위의 1m 상자
+    public Bounds AimBounds
+    {
+        get
+        {
+            if (bodyRenderers == null) CollectRenderers();   // 에디터(플레이 전) 기즈모에서도 쓰려고
+            bool has = false;
+            Bounds b = default;
+            foreach (Renderer r in bodyRenderers)
+            {
+                if (r == null || !r.enabled) continue;
+                if (!has) { b = r.bounds; has = true; }
+                else b.Encapsulate(r.bounds);
+            }
+            if (!has)
+            {
+                b = (bodyCollider != null && bodyCollider.enabled)
+                    ? bodyCollider.bounds
+                    : new Bounds(transform.position + Vector3.up * 0.5f, Vector3.one);
+            }
+            b.extents *= hitboxScale;
+            return b;
+        }
+    }
+
+    // 몸 모델 Renderer 모으기 (파티클 등은 빼고 메시만). Start 전에도 조준될 수 있어서 Awake에서
+    void Awake() => CollectRenderers();
+    void CollectRenderers()
+    {
+        var list = new System.Collections.Generic.List<Renderer>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+            if (r is MeshRenderer || r is SkinnedMeshRenderer) list.Add(r);
+        bodyRenderers = list.ToArray();
+    }
 
     // [추가] 켜질 때 조준 대상 목록에 등록, 꺼질 때(Destroy 포함) 해제
     void OnEnable() => Targets.Register(this);
@@ -425,7 +470,7 @@ public class Monster : MonoBehaviour, ITargetable
         }
     }
 
-    // Tag가 'Avoid'인 빈 오브젝트(눈사람 위치 표시) 근처면 옆으로 돌아가기
+    // 태그가 'Avoid'인 빈 오브젝트(눈사람 위치 표시) 근처면 옆으로 돌아가기
     Transform[] avoidList;
     Vector3 AvoidMarkers(Vector3 dir)
     {
@@ -474,17 +519,27 @@ public class Monster : MonoBehaviour, ITargetable
         transform.rotation = facing * Quaternion.Euler(0f, w, tilt);
     }
 
-    // 마법 스크립트에서 monster.TakeDamage(1) 처럼 호출
-    // [변경] IDamageable 형식으로 변경: (float 데미지, 맞힌 스펠)
-    // - damage: SpellData.baseDamage(10~40)처럼 float로 들어옴 → 반올림해서 int HP에서 뺌 (최소 1)
-    // - spell: 어떤 스펠에 맞았는지. 지금은 안 쓰지만 나중에 속성 상성·피격 이펙트에 사용
+    // 피격: SpellCaster가 TakeDamage(spell.baseDamage, spell)로 호출
+    // - 스펠에 맞으면 baseDamage는 무시하고 '속성 상성에 따른 타수'로 데미지 결정
+    //   (ElementChart: 유리 1대 / 보통 2대 / 불리 2대) → 한 대에 maxHp를 타수로 나눈 만큼(올림) 깎음
+    //   예) maxHp 3: 유리 3, 보통·불리 2 → 1대·2대·2대에 처치. 다른 속성 스펠을 섞어 맞아도 HP로 자연스럽게 합산
+    // - spell이 없으면(디버그 즉사 9999, 스테이지 정리 등) 기존처럼 데미지를 반올림해서 뺌 (최소 1)
     // - HP를 int로 둔 이유: 테스트 씬(SpellPreviewTester)이 maxHp를 int로 읽고 있어서
-    // - 기존처럼 TakeDamage(1)로 불러도 int → float 자동 변환이라 그대로 동작
     public void TakeDamage(float damage, SpellData spell = null)
     {
         if (dead) return;
-        hp -= Mathf.Max(1, Mathf.RoundToInt(damage));
-        if (hp <= 0) StartCoroutine(Die());
+        int dmg;
+        if (spell != null)
+        {
+            int hits = Mathf.Max(1, ElementChart.HitsToKill(spell.elementType, element));
+            dmg = Mathf.CeilToInt((float)maxHp / hits);
+        }
+        else
+        {
+            dmg = Mathf.RoundToInt(damage);
+        }
+        hp -= Mathf.Max(1, dmg);
+        if (hp <= 0) { KilledBy = spell; StartCoroutine(Die()); }
         else StartCoroutine(HitSquash());
     }
 
@@ -507,8 +562,8 @@ public class Monster : MonoBehaviour, ITargetable
         dead = true;
 
         // [추가] 처치 이벤트 발행: 게임 전체에 "몬스터 한 마리 죽음"을 알림
-        // - GameManager: 킬 수·점수 기록 (RunState)
-        // - MobStageDirector: 클리어 목표 수 확인 → 다 잡으면 배 호출
+        // - GameManager: 처치 수·점수 기록 (RunState), 점수 팝업
+        // - DropSystem: 스펠 두루마리 드랍 (클리어 판정은 MobStageDirector가 점수로 따로 확인)
         // - 사라지는 연출(0.4초)보다 먼저 보내서, 카운트가 즉시 올라가게 함
         // - dead = true 다음에 있어서 한 마리당 딱 한 번만 발행됨
         GameEvents.RaiseEnemyKilled(this);
@@ -552,6 +607,12 @@ public class Monster : MonoBehaviour, ITargetable
 
     void OnDrawGizmosSelected()
     {
+        // [추가] 조준 히트박스(초록 상자)와 스펠이 노리는 지점(초록 점)
+        Bounds hb = AimBounds;
+        Gizmos.color = Color.green;
+        Gizmos.DrawWireCube(hb.center, hb.size);
+        Gizmos.DrawSphere(hb.center, 0.08f);
+
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
         Gizmos.color = Color.yellow;

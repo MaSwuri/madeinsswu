@@ -26,9 +26,15 @@ public class GameManager : MonoBehaviour
     [SerializeField] private SpellDatabase spellDatabase;   // 시작 스펠을 꺼낼 전체 스펠 목록
     public SpellDatabase SpellDatabase => spellDatabase;
 
-    // [추가] 점수 규칙 (세부 값은 나중에 조정)
+    // [변경] 처치 점수 = 기본 점수 × 상성 배수 × 단계(Tier) 배수 (마지막 일격 스펠 기준)
     [Header("점수")]
-    [SerializeField] private int killScore = 100;           // 몬스터 1마리 처치 점수
+    [SerializeField] private int killScore = 100;           // 기본 점수 (모든 몬스터 같음)
+    [Tooltip("상성 배수 (스펠 속성 vs 몬스터 속성, ElementChart 기준)")]
+    [SerializeField] private float advantageScoreMul = 1.5f;     // 유리
+    [SerializeField] private float neutralScoreMul = 1f;         // 보통 (노말 스펠·노말 몬스터·같은 속성)
+    [SerializeField] private float disadvantageScoreMul = 0.5f;  // 불리
+    [Tooltip("스펠 단계(Tier) 배수 (0, 1, 2, 3단계 순서)")]
+    [SerializeField] private float[] tierScoreMul = { 1f, 1f, 1.5f, 2f };
 
     [Header("페이드")]
     [SerializeField] private float fadeTime = 0.4f;
@@ -44,6 +50,7 @@ public class GameManager : MonoBehaviour
     public event Action<GameState> StateChanged;
 
     private bool isLoading;
+    private bool restarting;   // [추가] 다시 하기로 같은 씬을 여는 중 (스테이지 점수 되돌리기용)
 
     // 새 판 데이터: 기본 스펠(unlockedByDefault)을 배운 상태로 시작
     private RunState CreateRun() =>
@@ -68,6 +75,7 @@ public class GameManager : MonoBehaviour
 
         // 게임 사건 구독
         GameEvents.PlayerDied += TriggerGameOver;
+        GameEvents.TimeUp += TriggerGameOver;     // [추가] 시간 초과도 게임오버
         GameEvents.StageCleared += OnStageCleared;
         GameEvents.EnemyKilled += OnEnemyKilled;
     }
@@ -83,6 +91,7 @@ public class GameManager : MonoBehaviour
             UIManager.Instance.PanelClosed -= OnPanelClosed;
         }
         GameEvents.PlayerDied -= TriggerGameOver;
+        GameEvents.TimeUp -= TriggerGameOver;
         GameEvents.StageCleared -= OnStageCleared;
         GameEvents.EnemyKilled -= OnEnemyKilled;
         Instance = null;
@@ -118,7 +127,7 @@ public class GameManager : MonoBehaviour
         else if (!on && State == GameState.Cutscene) SetState(GameState.Playing);
     }
 
-    // 게임 오버 (PlayerDied 이벤트로 호출됨)
+    // 게임 오버 (PlayerDied·TimeUp 이벤트로 호출됨)
     public void TriggerGameOver()
     {
         if (State != GameState.Playing) return;
@@ -148,7 +157,39 @@ public class GameManager : MonoBehaviour
     private void OnEnemyKilled(Monster monster)
     {
         if (State != GameState.Playing) return;   // 컷신 중 정리된 몬스터는 점수 X
-        Run?.AddKill(killScore);                  // [변경] 처치 수 +1, 점수 +killScore
+        int score = CalcKillScore(monster, monster != null ? monster.KilledBy : null);
+        Run?.AddKill(score);                      // [변경] 처치 수 +1, 점수 + 공식 점수
+
+        // [추가] 몬스터 머리 위 점수 팝업 (0점이면 안 띄움)
+        if (score > 0 && monster != null)
+        {
+            Bounds b = monster.AimBounds;
+            ScorePopup.Spawn(b.center + Vector3.up * (b.extents.y + 0.2f), score, monster.element);   // 몬스터 속성 색
+        }
+#if UNITY_EDITOR
+        if (monster != null)
+            Debug.Log($"[Score] {monster.name}({monster.element}) ← " +
+                      (monster.KilledBy != null ? $"{monster.KilledBy.spellName}({monster.KilledBy.elementType} T{monster.KilledBy.tier})" : "스펠 없음") +
+                      $" : +{score} (스테이지 {Run?.StageScore})");
+#endif
+    }
+
+    // [추가] 처치 점수 = 기본 점수 × 상성 배수 × 단계(Tier) 배수 (반올림)
+    // - 스펠 없이 죽은 몬스터(디버그 즉사 등)는 0점
+    public int CalcKillScore(Monster monster, SpellData spell)
+    {
+        if (monster == null || spell == null) return 0;
+
+        float affinity = ElementChart.Get(spell.elementType, monster.element) switch
+        {
+            Affinity.Advantage => advantageScoreMul,
+            Affinity.Disadvantage => disadvantageScoreMul,
+            _ => neutralScoreMul,
+        };
+        float tier = (tierScoreMul != null && tierScoreMul.Length > 0)
+            ? tierScoreMul[Mathf.Clamp(spell.tier, 0, tierScoreMul.Length - 1)]
+            : 1f;
+        return Mathf.RoundToInt(killScore * affinity * tier);
     }
 
     // ===== 씬 이동 =====
@@ -165,8 +206,13 @@ public class GameManager : MonoBehaviour
         else GoToTitle();
     }
 
-    // 다시 하기: Run은 그대로 유지
-    public void RestartStage() => LoadScene(SceneManager.GetActiveScene().name);
+    // 다시 하기: Run은 그대로 유지 (배운 스펠 유지), 점수·처치 수만 이번 스테이지 시작 값으로 되돌림
+    public void RestartStage()
+    {
+        if (isLoading) return;
+        restarting = true;
+        LoadScene(SceneManager.GetActiveScene().name);
+    }
 
     public void GoToTitle() => LoadScene(titleSceneName);
 
@@ -202,6 +248,7 @@ public class GameManager : MonoBehaviour
         {
             CurrentStageIndex = -1;
             Run = null;                            // 타이틀로 오면 판 종료
+            restarting = false;
             SetState(GameState.Title);
         }
         else
@@ -210,12 +257,17 @@ public class GameManager : MonoBehaviour
             if (CurrentStageIndex < 0)
                 Debug.LogWarning($"[GameManager] '{scene.name}'이 Stages에 없어 Playing으로 시작합니다.", this);
 
-            // 타이틀을 거치지 않고 바로 Play한 경우
+            // 타이틀을 거치지 않고 바로 플레이한 경우
             if (Run == null)
             {
                 Run = CreateRun();
                 Debug.Log("[GameManager] 타이틀을 거치지 않아 새 RunState를 만들었습니다.");
             }
+
+            // [추가] 스테이지 점수 기준점: 다시 하기면 되돌리고, 처음 들어온 스테이지면 지금 점수를 기억
+            if (restarting) Run.ResetStage();
+            else Run.BeginStage();
+            restarting = false;
 
             SetState(CurrentStageIndex >= 0 ? stages[CurrentStageIndex].startState : GameState.Playing);
         }

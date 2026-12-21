@@ -376,9 +376,11 @@ public class SpellCaster : MonoBehaviour
     // ─────────────────────────────────────────────
 
     // point 아래의 실제 바닥 (몬스터 몸·트리거는 무시)
+    // [변경] 아래로 찾는 거리 5m → 100m: 보스처럼 몸 중심이 높은(5.5m) 대상도 바닥까지 닿게
+    // - 가장 가까운 바닥부터 보므로 거리를 늘려도 발밑 바닥이 먼저 잡힘
     private Vector3 FloorPoint(Vector3 point)
     {
-        RaycastHit[] hits = Physics.RaycastAll(point + Vector3.up, Vector3.down, 5f, ~0, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = Physics.RaycastAll(point + Vector3.up, Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore);
         System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
         foreach (RaycastHit h in hits)
         {
