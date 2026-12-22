@@ -11,6 +11,11 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     public float invincibleDuration = 0.6f; // 피격 직후 연속 피해 방지(초)
     public bool showHpBar = false;          // 디버그용 HP바
 
+    [Header("기본 피격 카메라 흔들림 (일반 몬스터 등, 0이면 끔)")]
+    // 보스 공격은 BossController의 hitShakeStrength / hitShakeDuration(더 셈)을 사용
+    [Min(0f)] public float hitShakeStrength = 0.05f;
+    [Min(0f)] public float hitShakeDuration = 0.2f;
+
     public event System.Action<float, float> OnHealthChanged; // HUD용 (현재, 최대)
     public event System.Action OnDied;
 
@@ -36,6 +41,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
         currentHp = Mathf.Max(0f, currentHp - damage);
+        PlayerCameraShake.Shake(hitShakeStrength, hitShakeDuration);
         invincibleTimer = invincibleDuration;
         OnHealthChanged?.Invoke(currentHp, maxHp);
 

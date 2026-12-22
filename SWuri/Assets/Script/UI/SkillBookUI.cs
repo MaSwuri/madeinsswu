@@ -20,6 +20,9 @@ public class SkillBookUI : MonoBehaviour
     [SerializeField] private float pressedOffsetY = -10f;           // [추가] 내려가는 거리
     [SerializeField] private float tabMoveSpeed = 18f;              // [추가] 이동 속도
 
+    [Header("Tier 제목·배경 (Normal 탭에서는 숨김)")]
+    [SerializeField] private GameObject tierGroup;                  // [추가] TierGroup 오브젝트
+
     private bool showAll = true;
     private MagicElement currentElement = MagicElement.Normal;
     private int currentTab = -1;        // [추가] -1 = 전체 보기
@@ -64,6 +67,7 @@ public class SkillBookUI : MonoBehaviour
         showAll = true;
         currentTab = -1;        // [추가]
         currentPage = 0;
+        UpdateTierGroup();
         Refresh();
     }
 
@@ -73,7 +77,14 @@ public class SkillBookUI : MonoBehaviour
         currentTab = category;  // [추가]
         currentElement = TabToElement(category);
         currentPage = 0;
+        UpdateTierGroup();
         Refresh();
+    }
+
+    // [추가] 열이 Tier 1~3과 맞는 속성 탭에서만 표시 (Normal은 단계가 없고, 전체 보기는 열과 맞지 않음)
+    private void UpdateTierGroup()
+    {
+        if (tierGroup != null) tierGroup.SetActive(!showAll && currentElement != MagicElement.Normal);
     }
 
     private static MagicElement TabToElement(int tab) => tab switch

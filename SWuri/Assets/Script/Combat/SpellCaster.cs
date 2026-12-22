@@ -15,8 +15,8 @@ public class SpellCaster : MonoBehaviour
 {
     public static SpellCaster Instance { get; private set; }
 
-    [Header("스펠 목록 (톱니 메뉴 > Fill All SpellData)")]
-    [SerializeField] private List<SpellData> spells = new List<SpellData>();
+    // 스펠 목록은 여기 두지 않고 SpellDatabase 에셋 하나만 사용 (CastByName 참고)
+    [Header("해금")]
     [SerializeField] private bool requireUnlock = false;     // 켜면 RunState에서 해금된 스펠만 시전 (해금 방식 정해지면 사용)
 
     [Header("위치")]
@@ -46,8 +46,6 @@ public class SpellCaster : MonoBehaviour
     [Header("에디터 테스트: Z / X / C / V 키로 시전")]
     [SerializeField] private SpellData[] testSlots = new SpellData[4];
 #endif
-
-    public IReadOnlyList<SpellData> Spells => spells;
 
     private AudioSource audioSource;
     private float cooldownTimer;
@@ -105,10 +103,17 @@ public class SpellCaster : MonoBehaviour
     // 음성 인식 결과(스펠 이름)로 시전할 때 사용
     public bool CastByName(string spellName)
     {
-        foreach (SpellData s in spells)
+        SpellDatabase db = GameManager.Instance != null ? GameManager.Instance.SpellDatabase : null;
+        if (db == null)
+        {
+            Debug.LogError("[SpellCaster] SpellDatabase가 없습니다. Managers 프리팹의 GameManager에 연결하세요.", this);
+            return false;
+        }
+
+        foreach (SpellData s in db.All)
             if (s != null && (s.spellName == spellName || s.name == spellName)) return Cast(s);
 
-        Debug.LogWarning($"[SpellCaster] '{spellName}' 스펠이 목록에 없습니다.");
+        Debug.LogWarning($"[SpellCaster] '{spellName}' 스펠이 SpellDatabase에 없습니다.");
         return false;
     }
 
@@ -470,15 +475,7 @@ public class SpellCaster : MonoBehaviour
     // 컴포넌트를 처음 붙일 때 자동으로 채움
     private void Reset()
     {
-        FillSpells();
         FillSounds();
-    }
-
-    [ContextMenu("Fill All SpellData")]
-    private void FillSpells()
-    {
-        spells = FindAll<SpellData>("t:SpellData").OrderBy(s => s.name).ToList();
-        EditorUtility.SetDirty(this);
     }
 
     [ContextMenu("Fill Default Sounds")]

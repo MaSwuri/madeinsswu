@@ -1084,8 +1084,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Score: XX'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3b2747ce90d0f9a48877beee609e615b, type: 2}
+  m_sharedMaterial: {fileID: -95917777933457012, guid: 3b2747ce90d0f9a48877beee609e615b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1516,7 +1516,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: d8ec406f0eeb0428b96ec300a7dee0da, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2846,6 +2846,10 @@ MonoBehaviour:
   label: {fileID: 1014852894}
   showTime: 2
   fadeTime: 0.3
+  fireColorHex: '#F65D63'
+  grassColorHex: '#78D63C'
+  waterColorHex: '#7FCCEF'
+  defaultColorHex: '#FFFFFF'
 --- !u!114 &1014852894
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4134,6 +4138,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ff251c8455a938e48925a4189ec0b80e, type: 2}
   requireUnlock: 1
   castPoint: {fileID: 382756194}
+  castFromCrosshair: 1
+  crosshairLaunchDistance: 1.5
   missDistance: 30
   castCooldown: 0.5
   effectScale: 1
@@ -4331,6 +4337,7 @@ MonoBehaviour:
   matchAimRadius: 0
   idleColor: {r: 1, g: 1, b: 1, a: 0.6}
   lockColor: {r: 1, g: 0.35, b: 0.3, a: 1}
+  useElementColor: 1
   lockScale: 1.15
   lerpSpeed: 15
 --- !u!114 &1655232815

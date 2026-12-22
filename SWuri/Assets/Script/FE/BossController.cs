@@ -12,6 +12,9 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
     public float currentHp;
     public bool showHpBar = true;
 
+    [Header("점수 (데미지 비례)")]
+    [Min(0f)] public float scorePerDamage = 5f; // 깎은 체력 1당 점수. 체력 200이면 처치까지 총 1000점 (0이면 점수 없음)
+
     [Header("HP바 UI")]
     public RectTransform hpFill;        // 줄어들 주황 바 (Image가 붙은 오브젝트)
     public GameObject hpBarRoot;        // HP바 전체 (보스가 죽으면 숨김, 비워도 됨)
@@ -42,6 +45,19 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
     public Transform firePoint;         // 비워두면 보스 앞쪽에서 발사
     public float projectileSpeed = 12f;
     public float projectileLifeTime = 4f;
+    [Tooltip("투사체 이펙트 크기 배율 (판정에는 영향 없음). 1 = 프리팹 원본 크기")]
+    [Min(0.01f)] public float projectileScale = 1f;
+    [Tooltip("플레이어가 맞는 판정 반경(m). 땅·벽 충돌은 따로 작은 크기로 검사함")]
+    [Min(0.05f)] public float projectileHitRadius = 5f;
+
+    [Header("공격 사운드 (비워두면 소리 없음)")]
+    public AudioClip fireSfx;           // 발사할 때
+    public AudioClip hitSfx;            // 플레이어가 맞을 때
+    [Range(0f, 1f)] public float attackSfxVolume = 1f; // 설정창 SFX 음량과 곱해짐
+
+    [Header("피격 시 카메라 흔들림 (0이면 끔)")]
+    [Min(0f)] public float hitShakeStrength = 0.12f;
+    [Min(0f)] public float hitShakeDuration = 0.25f;
 
     // [추가] 스펠이 노릴 지점
     [Header("조준 (선택)")]
@@ -66,6 +82,9 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
     private Transform punchTarget;
     private Vector3 originalScale;
     private Coroutine hitFlashCoroutine;
+    private AudioSource sfxSource;
+    private int scoreGiven;             // 이 보스에게서 지금까지 준 점수
+    private const float ProjectileWallRadius = 0.35f; // 투사체가 땅·벽에 부딪히는 반경 (크면 땅에 먼저 닿아 사라짐)
 
     private Image hpFillImage;
     private float hpFillFullWidth;
@@ -134,6 +153,8 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        sfxSource = gameObject.AddComponent<AudioSource>();
+        sfxSource.playOnAwake = false;
         startPosition = transform.position;
         currentHp = maxHp;
         attackTimer = attackCooldown;
@@ -259,6 +280,7 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
             if (projectilePrefab != null)
             {
                 proj = Instantiate(projectilePrefab, spawnPos, Quaternion.LookRotation(shootDir));
+                EffectUtil.Scale(proj, projectileScale);
             }
             else
             {
@@ -280,12 +302,20 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
             SpellProjectile sp = proj.GetComponent<SpellProjectile>();
             if (sp == null) sp = proj.AddComponent<SpellProjectile>();
 
-            sp.Init(shootDir, projectileSpeed, attackDamage, false, projectileLifeTime, transform, 0.35f);
+            sp.Init(shootDir, projectileSpeed, attackDamage, false, projectileLifeTime, transform, projectileHitRadius, ProjectileWallRadius);
+            sp.SetHitFeedback(hitSfx, attackSfxVolume, hitShakeStrength, hitShakeDuration);
+
+            if (fireSfx != null) sfxSource.PlayOneShot(fireSfx, attackSfxVolume * SettingsMenu.SfxVolume);
         }
         else
         {
             PlayerHealth hp = player.GetComponentInParent<PlayerHealth>();
-            if (hp != null) hp.TakeDamage(Mathf.RoundToInt(attackDamage));
+            if (hp != null)
+            {
+                float hpBefore = hp.currentHp;
+                hp.TakeDamage(Mathf.RoundToInt(attackDamage));
+                if (hp.currentHp < hpBefore) PlayerCameraShake.Shake(hitShakeStrength, hitShakeDuration);
+            }
         }
     }
 
@@ -298,6 +328,7 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
         if (isDead) return;
 
         currentHp = Mathf.Max(0f, currentHp - damage);
+        AddDamageScore();
         Debug.Log($"보스 피격! 남은 체력: {currentHp} / {maxHp}");
 
         if (hitFlashCoroutine != null) StopCoroutine(hitFlashCoroutine);
@@ -307,6 +338,36 @@ public class BossController : MonoBehaviour, ITargetable, IAimBounds
         {
             StartCoroutine(DieRoutine());
         }
+    }
+
+    // 지금까지 깎은 체력에 비례해 점수를 더하고 "+점수" 팝업을 띄움
+    // - 남은 체력보다 큰 데미지는 실제로 깎인 만큼만 점수가 됨
+    // - 누적 점수와의 차이만 더해서, 소수점 데미지여도 총점이 어긋나지 않음
+    private void AddDamageScore()
+    {
+        int gained = Mathf.RoundToInt((maxHp - currentHp) * scorePerDamage) - scoreGiven;
+        if (gained <= 0) return;
+
+        GameManager gm = GameManager.Instance;
+        if (gm == null || gm.Run == null) return;
+
+        scoreGiven += gained;
+        gm.Run.AddScore(gained);
+        ScorePopup.Spawn(GetScorePopupPosition(), gained, MagicElement.Normal);   // 보스는 속성이 없어 흰색
+    }
+
+    // 보스가 커서 머리 위는 화면 밖일 수 있음 → 카메라에서 본 몸 앞쪽, 조준 지점보다 살짝 위
+    private Vector3 GetScorePopupPosition()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return AimPoint;
+
+        Vector3 camPos = cam.transform.position;
+        Ray ray = new Ray(camPos, AimPoint - camPos);
+        float dist = Vector3.Distance(camPos, AimPoint);
+        if (AimBounds.IntersectRay(ray, out float front)) dist = front;
+        dist = Mathf.Max(2f, dist);
+        return ray.GetPoint(dist) + Vector3.up * dist * 0.1f;
     }
 
     private IEnumerator HitPunchRoutine()
