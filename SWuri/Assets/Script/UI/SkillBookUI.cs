@@ -173,7 +173,10 @@ public class SkillBookUI : MonoBehaviour
     {
         if (slots == null || slots.Length == 0) return;
 
-        RunState run = GameManager.Instance != null ? GameManager.Instance.Run : null;
+        GameManager gm = GameManager.Instance;
+        RunState run = gm != null ? gm.Run : null;
+        // 타이틀에서는 진행 중인 판이 없으므로 저장된 스펠을 보여줌
+        List<SpellData> saved = run == null && gm != null ? gm.GetSavedSpells() : null;
 
         List<SpellData> list = GetFiltered();
         int pageSize = PageSize;                 // [추가]
@@ -194,7 +197,8 @@ public class SkillBookUI : MonoBehaviour
             if (index < list.Count)
             {
                 SpellData s = list[index];
-                bool unlocked = revealAll || (run != null ? run.IsUnlocked(s) : s.unlockedByDefault);
+                bool unlocked = revealAll || (run != null ? run.IsUnlocked(s)
+                    : s.unlockedByDefault || (saved != null && saved.Contains(s)));
                 slots[i].SetData(s, unlocked);
             }
             else

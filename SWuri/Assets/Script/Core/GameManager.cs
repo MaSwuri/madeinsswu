@@ -54,16 +54,22 @@ public class GameManager : MonoBehaviour
 
     private bool isLoading;
     private const string SavedStageKey = "SavedStageIndex";
+    private const string SavedSpellsKey = "SavedSpells";   // 배운 스펠의 에셋 이름 (줄바꿈으로 구분)
 
     // 저장된 스테이지 번호 (없으면 0 = 처음)
     public int SavedStageIndex => PlayerPrefs.GetInt(SavedStageKey, 0);
-    public bool HasSave => PlayerPrefs.HasKey(SavedStageKey);
+    // 이어하기 가능 여부: 첫 스테이지를 깬 기록이 있거나(보스방 등), 기본 스펠 말고 모은 스펠이 있을 때
+    public bool HasSave => SavedStageIndex > 0 || GetSavedSpells().Exists(s => !s.unlockedByDefault);
 
     private bool restarting;   // [추가] 다시 하기로 같은 씬을 여는 중 (스테이지 점수 되돌리기용)
 
-    // 새 판 데이터: 기본 스펠(unlockedByDefault)을 배운 상태로 시작
-    private RunState CreateRun() =>
-        new RunState(spellDatabase != null ? spellDatabase.DefaultSpells : null);
+    // 새 판 데이터: 기본 스펠(unlockedByDefault) + 지금까지 모은 스펠을 배운 상태로 시작
+    private RunState CreateRun()
+    {
+        RunState run = new RunState(spellDatabase != null ? spellDatabase.DefaultSpells : null);
+        run.UnlockAllSilently(GetSavedSpells());
+        return run;
+    }
 
     // ===== 초기화 (Managers가 UIManager.Init() 다음에 호출) =====
     public void Init()
@@ -87,6 +93,7 @@ public class GameManager : MonoBehaviour
         GameEvents.TimeUp += TriggerGameOver;     // [추가] 시간 초과도 게임오버
         GameEvents.StageCleared += OnStageCleared;
         GameEvents.EnemyKilled += OnEnemyKilled;
+        GameEvents.SpellUnlocked += OnSpellUnlocked;
     }
 
     private void OnDestroy()
@@ -103,6 +110,7 @@ public class GameManager : MonoBehaviour
         GameEvents.TimeUp -= TriggerGameOver;
         GameEvents.StageCleared -= OnStageCleared;
         GameEvents.EnemyKilled -= OnEnemyKilled;
+        GameEvents.SpellUnlocked -= OnSpellUnlocked;
         Instance = null;
     }
 
@@ -213,7 +221,39 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // 진행도 초기화 (엔딩 보거나 새 게임 시작할 때)
+    // 스펠을 새로 배울 때마다 스테이지 기록과 함께 저장 (죽어서 타이틀로 나가도 유지)
+    private void OnSpellUnlocked(SpellData spell)
+    {
+        if (Run == null || CurrentStageIndex < 0) return;
+
+        List<string> names = new List<string>();
+        foreach (SpellData s in Run.UnlockOrder) names.Add(s.name);
+        PlayerPrefs.SetString(SavedSpellsKey, string.Join("\n", names));
+        // 다음 스테이지로 넘어가는 중에 배워도 저장된 스테이지가 뒤로 가지 않게 큰 쪽을 사용
+        PlayerPrefs.SetInt(SavedStageKey, Mathf.Max(SavedStageIndex, CurrentStageIndex));
+        PlayerPrefs.Save();
+    }
+
+    // 저장된 스펠을 배운 순서대로 (새 판 시작, 타이틀 도감에서 사용)
+    public List<SpellData> GetSavedSpells()
+    {
+        List<SpellData> list = new List<SpellData>();
+        if (spellDatabase == null) return list;
+
+        foreach (string spellName in PlayerPrefs.GetString(SavedSpellsKey, "").Split('\n'))
+            foreach (SpellData s in spellDatabase.All)
+                if (s != null && s.name == spellName) { list.Add(s); break; }
+        return list;
+    }
+
+    // 모은 스펠 초기화 (타이틀 오른쪽 아래 동그란 버튼에서만 호출)
+    public void ResetSpells()
+    {
+        PlayerPrefs.DeleteKey(SavedSpellsKey);
+        PlayerPrefs.Save();
+    }
+
+    // 스테이지 진행도 초기화 (엔딩 보거나 새 게임 시작할 때). 모은 스펠은 남김
     public void ClearSave()
     {
         PlayerPrefs.DeleteKey(SavedStageKey);
@@ -221,7 +261,7 @@ public class GameManager : MonoBehaviour
     }
 
     // ===== 씬 이동 =====
-    // 새 게임 시작: 저장된 진행도 지우고 stages[0]부터
+    // 새 게임 시작: 저장된 스테이지만 지우고 stages[0]부터 (모은 스펠은 유지)
     public void StartNewGame()
     {
         ClearSave();
@@ -229,7 +269,7 @@ public class GameManager : MonoBehaviour
         if (stages.Count > 0) LoadScene(stages[0].sceneName);
     }
 
-    // 이어하기: 저장된 스테이지가 있을 때만 시작
+    // 이어하기: HasSave일 때만. 저장된 스테이지가 없으면(크레딧까지 본 뒤) 처음 스테이지부터
     public void ContinueGame()
     {
         if (!HasSave) return;

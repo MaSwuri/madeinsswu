@@ -53,6 +53,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   titleSceneName: 0_intro
+  creditSceneName: 4_credit
   stages:
   - sceneName: 1_mob
     startState: 2
@@ -62,7 +63,7 @@ MonoBehaviour:
     unlockAllSpells: 0
   - sceneName: 3_boss
     startState: 2
-    unlockAllSpells: 1
+    unlockAllSpells: 0
   - sceneName: 4_credit
     startState: 6
     unlockAllSpells: 0

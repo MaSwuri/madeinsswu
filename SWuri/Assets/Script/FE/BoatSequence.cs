@@ -21,11 +21,13 @@ public class BoatSequence : MonoBehaviour
 
     void Update()
     {
-        // 테스트용: B 키를 누르면 즉시 배 호출 (나중에 삭제 가능)
+#if UNITY_EDITOR
+        // 테스트용: B 키를 누르면 즉시 배 호출 (에디터에서만, 빌드에는 안 들어감)
         if (Input.GetKeyDown(KeyCode.B))
         {
             CallBoatToShore();
         }
+#endif
 
         if (isArriving && dockPoint != null)
         {

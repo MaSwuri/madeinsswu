@@ -34,6 +34,8 @@ public class Stage1AutoBoatTransition : MonoBehaviour
         }
     }
 
+#if UNITY_EDITOR
+    // 테스트용: 숫자 1 키로 배 출발 (에디터에서만, 빌드에는 안 들어감)
     void Update()
     {
         if (!allowKey1Trigger || isRunning) return;
@@ -44,6 +46,7 @@ public class Stage1AutoBoatTransition : MonoBehaviour
             TriggerBoatSequence();
         }
     }
+#endif
 
     public void TriggerBoatSequence()
     {

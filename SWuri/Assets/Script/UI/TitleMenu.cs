@@ -10,6 +10,7 @@ public class TitleMenu : MonoBehaviour
     [Header("팝업이 열리면 숨길 대상")]
     [SerializeField] private GameObject titleLogo;
     [SerializeField] private GameObject mainMenu;
+    [SerializeField] private GameObject spellResetButton;   // 오른쪽 아래 스펠 초기화 버튼
 
     [Header("이어하기 버튼 (세이브 없으면 비활성화)")]
     [SerializeField] private Button continueButton;
@@ -39,8 +40,8 @@ public class TitleMenu : MonoBehaviour
         ui.PanelClosed -= OnPanelClosed;
     }
 
-    // 세이브 유무에 따라 CONTINUE 버튼 활성화/비활성화
-    private void UpdateContinueButton()
+    // 이어할 기록(깬 스테이지 또는 모은 스펠)이 있으면 CONTINUE 활성화 (스펠 초기화 버튼도 호출)
+    public void UpdateContinueButton()
     {
         if (continueButton == null || GameManager.Instance == null) return;
 
@@ -83,5 +84,6 @@ public class TitleMenu : MonoBehaviour
     {
         if (titleLogo != null) titleLogo.SetActive(visible);
         if (mainMenu != null) mainMenu.SetActive(visible);
+        if (spellResetButton != null) spellResetButton.SetActive(visible);
     }
 }
