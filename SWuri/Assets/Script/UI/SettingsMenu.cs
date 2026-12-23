@@ -14,11 +14,55 @@ public class SettingsMenu : MonoBehaviour
     [SerializeField] private TMP_Dropdown resolutionDropdown;
     [SerializeField] private Toggle fullscreenToggle;
 
+    [Header("감도 (비우면 이름으로 자동 연결)")]
+    [SerializeField] private Slider mouseSensitivitySlider;    // SensitivitySlider
+    [SerializeField] private TMP_Text mouseSensitivityText;    // 슬라이더와 같은 줄의 ValueText
+    [SerializeField] private Slider micSensitivitySlider;      // InputSensitivitySlider
+
     // 저장 키
     private const string VolumeKey = "MasterVolume";
     private const string BgmVolumeKey = "Audio.BgmVolume";           // BGMManager 저장 키와 동일
     private const string AmbienceVolumeKey = "Audio.AmbienceVolume"; // BGMManager 저장 키와 동일
     private const string MicKey = "MicDevice";
+    private const string MouseSensitivityKey = "MouseSensitivity";
+    private const string MicSensitivityKey = "MicSensitivity";
+
+    // 감도 배율 범위 (1 = 기존과 같음)
+    private const float MouseSensitivityMin = 0.1f, MouseSensitivityMax = 2f;
+    private const float MicSensitivityMin = 0.2f, MicSensitivityMax = 3f;
+
+    private static float mouseSensitivity = -1f;   // -1 = 아직 저장값을 안 읽음
+    private static float micSensitivity = -1f;
+
+    // 마우스 감도 배율: CameraLook이 씬별 감도에 곱함
+    public static float MouseSensitivity
+    {
+        get
+        {
+            if (mouseSensitivity < 0f)
+                mouseSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(MouseSensitivityKey, 1f), MouseSensitivityMin, MouseSensitivityMax);
+            return mouseSensitivity;
+        }
+    }
+
+    // 마이크 입력 배율: VoiceService가 서버로 보내는 소리 크기에 곱함
+    public static float MicSensitivity
+    {
+        get
+        {
+            if (micSensitivity < 0f)
+                micSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(MicSensitivityKey, 1f), MicSensitivityMin, MicSensitivityMax);
+            return micSensitivity;
+        }
+    }
+
+    // Play를 다시 시작할 때 저장값을 새로 읽도록 초기화
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSensitivityCache()
+    {
+        mouseSensitivity = -1f;
+        micSensitivity = -1f;
+    }
 
     // 선택된 마이크 이름 ("" = 기본 마이크)
     public static string SelectedMicDevice => PlayerPrefs.GetString(MicKey, "");
@@ -60,6 +104,70 @@ public class SettingsMenu : MonoBehaviour
         SetupMic();
         SetupResolution();
         SetupFullscreen();
+        SetupMouseSensitivity();
+        SetupMicSensitivity();
+    }
+
+    // ===== 마우스 감도 =====
+    private void SetupMouseSensitivity()
+    {
+        if (mouseSensitivitySlider == null) mouseSensitivitySlider = FindSlider("SensitivitySlider");
+        if (mouseSensitivitySlider == null) return;
+
+        if (mouseSensitivityText == null)
+        {
+            Transform label = mouseSensitivitySlider.transform.parent.Find("ValueText");
+            if (label != null) mouseSensitivityText = label.GetComponent<TMP_Text>();
+        }
+
+        float saved = MouseSensitivity;   // 범위를 바꾸면 값이 잘릴 수 있어 먼저 읽어 둠
+        mouseSensitivitySlider.minValue = MouseSensitivityMin;
+        mouseSensitivitySlider.maxValue = MouseSensitivityMax;
+        mouseSensitivitySlider.SetValueWithoutNotify(saved);
+        UpdateMouseSensitivityText(saved);
+        mouseSensitivitySlider.onValueChanged.AddListener(OnMouseSensitivityChanged);
+    }
+
+    private void OnMouseSensitivityChanged(float value)
+    {
+        mouseSensitivity = value;
+        UpdateMouseSensitivityText(value);
+        PlayerPrefs.SetFloat(MouseSensitivityKey, value);
+        PlayerPrefs.Save();
+    }
+
+    private void UpdateMouseSensitivityText(float value)
+    {
+        if (mouseSensitivityText != null) mouseSensitivityText.text = value.ToString("0.0");
+    }
+
+    // ===== 마이크 입력 감도 =====
+    private void SetupMicSensitivity()
+    {
+        if (micSensitivitySlider == null) micSensitivitySlider = FindSlider("InputSensitivitySlider");
+        if (micSensitivitySlider == null) return;
+
+        float saved = MicSensitivity;
+        micSensitivitySlider.minValue = MicSensitivityMin;
+        micSensitivitySlider.maxValue = MicSensitivityMax;
+        micSensitivitySlider.SetValueWithoutNotify(saved);
+        micSensitivitySlider.onValueChanged.AddListener(OnMicSensitivityChanged);
+    }
+
+    private void OnMicSensitivityChanged(float value)
+    {
+        micSensitivity = value;
+        PlayerPrefs.SetFloat(MicSensitivityKey, value);
+        PlayerPrefs.Save();
+    }
+
+    // 설정창 안에서 이름으로 슬라이더 찾기 (꺼져 있는 탭 포함)
+    private Slider FindSlider(string sliderName)
+    {
+        foreach (Slider s in GetComponentsInChildren<Slider>(true))
+            if (s.name == sliderName) return s;
+        Debug.LogWarning($"[SettingsMenu] '{sliderName}' 슬라이더를 찾지 못했습니다.", this);
+        return null;
     }
 
     // 패널을 다시 열 때 슬라이더 값 동기화

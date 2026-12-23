@@ -246,9 +246,10 @@ public class VoiceService : MonoBehaviour
         micPos = pos;
 
         // float(-1~1) → PCM16 리틀엔디언
+        float gain = SettingsMenu.MicSensitivity;   // 설정창 마이크 입력 감도 (1 = 원래 크기)
         foreach (float f in samples)
         {
-            short s = (short)Mathf.Clamp(Mathf.RoundToInt(f * 32767f), -32768, 32767);
+            short s = (short)Mathf.Clamp(Mathf.RoundToInt(f * gain * 32767f), -32768, 32767);
             pcm.Add((byte)(s & 0xff));
             pcm.Add((byte)((s >> 8) & 0xff));
         }

@@ -46,8 +46,9 @@ public class CameraLook : MonoBehaviour
         }
 
         Vector2 delta = Mouse.current.delta.ReadValue();
-        targetYaw += delta.x * mouseSensitivity;
-        targetPitch -= delta.y * mouseSensitivity;
+        float sensitivity = mouseSensitivity * SettingsMenu.MouseSensitivity;   // 씬 기본값 × 설정창 배율
+        targetYaw += delta.x * sensitivity;
+        targetPitch -= delta.y * sensitivity;
         targetPitch = Mathf.Clamp(targetPitch, minPitch, maxPitch);
 
         currentYaw = Mathf.SmoothDamp(currentYaw, targetYaw, ref yawVelocity, smoothTime);

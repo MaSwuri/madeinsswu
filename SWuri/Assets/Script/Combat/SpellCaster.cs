@@ -14,6 +14,7 @@ using UnityEditor;
 public class SpellCaster : MonoBehaviour
 {
     public static SpellCaster Instance { get; private set; }
+    public Transform CastPoint => castPoint;   // 지팡이 기준 위치 (WandCharge가 차징 이펙트를 붙일 때 사용)
 
     // 스펠 목록은 여기 두지 않고 SpellDatabase 에셋 하나만 사용 (CastByName 참고)
     [Header("해금")]

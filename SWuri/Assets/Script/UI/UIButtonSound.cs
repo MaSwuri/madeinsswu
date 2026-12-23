@@ -84,6 +84,6 @@ public class UIButtonSound : MonoBehaviour
     {
         if (clip == null || source == null) return;
         source.pitch = randomPitch ? Random.Range(0.95f, 1.05f) : 1f;
-        source.PlayOneShot(clip, volume * volumeScale);
+        source.PlayOneShot(clip, volume * volumeScale * SettingsMenu.SfxVolume);   // 설정창 SFX 음량 적용
     }
 }

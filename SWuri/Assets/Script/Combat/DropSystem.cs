@@ -25,6 +25,7 @@ public class DropSystem : MonoBehaviour
         GameManager gm = GameManager.Instance;
         if (gm == null || !gm.IsPlaying || gm.Run == null) return;   // 클리어 후 정리된 몬스터는 드랍 X
         if (dropPrefab == null || spellDatabase == null) return;
+        if (monster != null && monster.isTutorial) return;           // 튜토리얼 몬스터는 드랍 X
 
         bool guaranteed = pityKills > 0 && missStreak >= pityKills;
         if (!guaranteed && Random.value > dropChance)

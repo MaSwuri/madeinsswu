@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 
 // 스킬북: 슬롯 표시, 탭 필터, 페이지 넘김
@@ -20,14 +21,16 @@ public class SkillBookUI : MonoBehaviour
     [SerializeField] private float pressedOffsetY = -10f;           // [추가] 내려가는 거리
     [SerializeField] private float tabMoveSpeed = 18f;              // [추가] 이동 속도
 
-    [Header("Tier 제목·배경 (Normal 탭에서는 숨김)")]
-    [SerializeField] private GameObject tierGroup;                  // [추가] TierGroup 오브젝트
+    [Header("Tier 제목·배경 (Normal 탭에서는 첫 번째 열만 표시)")]
+    [SerializeField] private GameObject tierGroup;                  // [추가] TierGroup (자식 0 = 배경 3개, 자식 1 = 제목 3개)
+    [SerializeField] private string normalTitle = "Normal";         // Normal 탭의 첫 번째 열 제목
 
     private bool showAll = true;
     private MagicElement currentElement = MagicElement.Normal;
     private int currentTab = -1;        // [추가] -1 = 전체 보기
     private int currentPage = 0;
     private Vector2[] tabBasePos;       // [추가] 탭 원래 위치
+    private string tierOneTitle;        // 첫 번째 열의 원래 제목 ("Tier 1")
 
     // [추가] 탭 원래 위치 저장
     private void Awake()
@@ -81,10 +84,27 @@ public class SkillBookUI : MonoBehaviour
         Refresh();
     }
 
-    // [추가] 열이 Tier 1~3과 맞는 속성 탭에서만 표시 (Normal은 단계가 없고, 전체 보기는 열과 맞지 않음)
+    // 속성 탭: Tier 1~3 열 모두 표시 / Normal 탭: 첫 번째 열만 (제목은 normalTitle) / 전체 보기: 열과 맞지 않아 숨김
     private void UpdateTierGroup()
     {
-        if (tierGroup != null) tierGroup.SetActive(!showAll && currentElement != MagicElement.Normal);
+        if (tierGroup == null) return;
+        tierGroup.SetActive(!showAll);
+        if (showAll) return;
+
+        bool normal = currentElement == MagicElement.Normal;
+        Transform root = tierGroup.transform;
+        for (int g = 0; g < root.childCount; g++)              // 배경 묶음, 제목 묶음
+        {
+            Transform columns = root.GetChild(g);
+            for (int c = 1; c < columns.childCount; c++)       // 두 번째 열부터는 Normal에서 숨김
+                columns.GetChild(c).gameObject.SetActive(!normal);
+        }
+
+        // 첫 번째 열 제목
+        TMP_Text title = tierGroup.GetComponentInChildren<TMP_Text>(true);
+        if (title == null) return;
+        if (tierOneTitle == null) tierOneTitle = title.text;
+        title.text = normal ? normalTitle : tierOneTitle;
     }
 
     private static MagicElement TabToElement(int tab) => tab switch

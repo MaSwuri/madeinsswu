@@ -1,8 +1,8 @@
 using TMPro;
 using UnityEngine;
 
-// 음성 자막과 마이크 아이콘 (HUD)
-// - 녹음 중: 마이크 아이콘 켜기 + 말하는 내용을 실시간 자막으로
+// 음성 자막 (HUD)
+// - 녹음 중: 말하는 내용을 실시간 자막으로 (녹음 중 표시는 WandCharge가 지팡이 차징 이펙트로 보여 줌)
 // - 결과: 성공이면 "스펠 이름!", 실패면 "다시 말해 주세요"를 잠깐 표시
 // - 서버에 연결되지 않았으면 안내
 // HUD Canvas에 붙임
@@ -10,6 +10,7 @@ public class VoiceSubtitleUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text subtitle;            // 자막 글자 (Canvas의 Subtitle 안 TMP)
     [SerializeField] private GameObject micIcon;           // 녹음 중 표시 (Canvas의 MicIcon)
+    [SerializeField] private bool showMicIcon = false;     // 켜면 예전처럼 녹음 중에 마이크 아이콘도 표시
     [SerializeField] private bool showRoman = true;        // 켜면 로마자 자막 (한글 폰트 설정 전에는 켜 두기)
     [SerializeField] private float resultShowTime = 1.5f;  // 결과 문구를 보여 주는 시간 (초)
 
@@ -33,7 +34,7 @@ public class VoiceSubtitleUI : MonoBehaviour
             voice.ResultReceived += OnResult;
         }
 
-        if (micIcon != null) micIcon.SetActive(voice != null && voice.IsListening);
+        if (micIcon != null) micIcon.SetActive(showMicIcon && voice != null && voice.IsListening);
 
         if (clearAt > 0f && Time.unscaledTime >= clearAt)
         {

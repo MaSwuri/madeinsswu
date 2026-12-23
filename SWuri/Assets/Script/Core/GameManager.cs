@@ -164,6 +164,7 @@ public class GameManager : MonoBehaviour
     private void OnEnemyKilled(Monster monster)
     {
         if (State != GameState.Playing) return;   // 컷신 중 정리된 몬스터는 점수 X
+        if (monster != null && monster.isTutorial) return;   // 튜토리얼 몬스터는 점수 X
         int score = CalcKillScore(monster, monster != null ? monster.KilledBy : null);
         Run?.AddKill(score);                      // [변경] 처치 수 +1, 점수 + 공식 점수
 

@@ -32,6 +32,9 @@ public class MonsterSpawner : MonoBehaviour
     int spawnedCount;
     float timer;
 
+    // 켜져 있는 동안 자동 소환을 멈춤 (튜토리얼 진행 중)
+    public bool Paused { get; set; }
+
     public int AliveCount => alive.Count;
     public bool AllSpawnedAndCleared =>
         totalToSpawn > 0 && spawnedCount >= totalToSpawn && alive.Count == 0;
@@ -54,6 +57,7 @@ public class MonsterSpawner : MonoBehaviour
     void Update()
     {
         alive.RemoveAll(m => m == null); // 죽은 몬스터 정리
+        if (Paused) return;
 
         if (totalToSpawn > 0 && spawnedCount >= totalToSpawn) return;
 
@@ -82,6 +86,25 @@ public class MonsterSpawner : MonoBehaviour
         GameObject m = Instantiate(monsterPrefabs[lastPrefab], pos, rot);
         alive.Add(m);
         spawnedCount++;
+    }
+
+    // 튜토리얼용: 정면 가까운 곳에 한 마리만 소환 (자리를 못 찾으면 null)
+    public Monster SpawnTutorialMonster(float arc, float minDist, float maxDist)
+    {
+        if (monsterPrefabs == null || monsterPrefabs.Length == 0) return null;
+
+        float oldArc = arcAngle, oldMin = minDistance, oldMax = maxDistance;
+        arcAngle = arc; minDistance = minDist; maxDistance = maxDist;
+        bool ok = TryArcPosition(out Vector3 pos, out Quaternion rot);
+        arcAngle = oldArc; minDistance = oldMin; maxDistance = oldMax;
+        if (!ok) return null;
+
+        lastPrefab = PickDifferent(monsterPrefabs.Length, lastPrefab);
+        GameObject go = Instantiate(monsterPrefabs[lastPrefab], pos, rot);
+        alive.Add(go);
+        Monster m = go.GetComponentInChildren<Monster>();
+        if (m != null) m.isTutorial = true;
+        return m;
     }
 
     void FindPlayer()

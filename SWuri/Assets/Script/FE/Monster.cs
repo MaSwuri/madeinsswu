@@ -60,8 +60,16 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
     [Tooltip("몸 모델 크기 대비 히트박스 배율. 1 = 몸 크기 그대로, 키울수록 조준이 쉬워짐")]
     [Min(0.1f)] public float hitboxScale = 1.2f;
 
+    [Header("피격 반응 (맞고 살아 있을 때)")]
+    [Min(0f)] public float hitStunTime = 0.3f;        // 맞으면 이동·공격을 멈추는 시간(초). 0이면 안 멈춤
+    [Min(0f)] public float knockbackDistance = 0.5f;  // 플레이어 반대쪽으로 밀려나는 거리(m). 0이면 안 밀림
+    [Range(0f, 0.5f)] public float squashAmount = 0.15f; // 찌그러지는 정도 (0.15 = 옆으로 15% 넓어지고 위아래로 15% 납작)
+
     [Header("처치 시 드랍 (낱말 두루마리 프리팹, 없으면 비워두기)")]
     public GameObject dropPrefab;
+
+    // 튜토리얼 몬스터: 플레이어에게 데미지를 주지 않고, 처치해도 점수·드랍이 없음 (TutorialDirector가 켬)
+    [HideInInspector] public bool isTutorial;
 
     Transform target;
     Animator anim;
@@ -136,6 +144,10 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
     float stepPhase;
     float stepWeight; // 걷는 중이면 1, 멈추면 0으로 부드럽게
     float lastBounce;
+    float stunTimer;            // 남은 경직 시간
+    Vector3 knockDir;           // 밀려나는 방향
+    float knockMoved;           // 이번 피격으로 지금까지 밀려난 거리
+    Coroutine squashRoutine;
 
     void Start()
     {
@@ -216,6 +228,7 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
     void Update()
     {
         if (dead) return;
+        if (stunTimer > 0f) { StunUpdate(); return; }   // 맞은 직후: 밀려나며 멈춤
         if (target == null) { FindTarget(); if (target == null) return; }
         if (agent == null || !agent.enabled || !agent.isOnNavMesh) { FallbackUpdate(); return; }
 
@@ -288,7 +301,7 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
                 // [변경] SendMessage 대신 PlayerHealth.Current로 직접 데미지
                 // - 문자열로 함수를 찾지 않아서 오타·이름 변경 시 컴파일 에러로 바로 알 수 있음
                 // - 플레이어가 없거나(테스트 씬) 꺼져 있으면 Current가 null이라 아무 일도 안 함
-                if (PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
+                if (!isTutorial && PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
             }
             else if (!attacking)
             {
@@ -429,7 +442,7 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
                 lastAttackTime = Time.time;
                 Play(attackState, true);
                 // [변경] SendMessage 대신 PlayerHealth.Current로 직접 데미지 (위 Update와 같은 이유)
-                if (PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
+                if (!isTutorial && PlayerHealth.Current != null) PlayerHealth.Current.TakeDamage(attackDamage);
             }
             else if (!attacking)
             {
@@ -450,17 +463,24 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
     }
 
     float lastGroundY = float.NaN;
+    const float MaxStepDown = 3f;   // 한 번에 이보다 깊이 떨어지는 바닥은 무시 (지형 밑 Plane으로 빠지는 것 방지)
+
+    // 발밑 바닥에 붙기
+    // - 맵 전체가 콜라이더 하나라 RaycastAll로는 맨 위 한 곳만 잡힘 → 나뭇가지·바위 윗면이면 그 아래에서 다시 쏴서 진짜 땅을 찾음
     void SnapToGround()
     {
         Vector3 origin = transform.position + Vector3.up * 3f;
-        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 30f, ~0, QueryTriggerInteraction.Ignore);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
-        foreach (RaycastHit h in hits)
+        for (int i = 0; i < 12; i++)
         {
+            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit h, 30f, ~0, QueryTriggerInteraction.Ignore)) return;
+            origin = h.point + Vector3.down * 0.02f;   // 건너뛸 때는 이 지점 바로 아래에서 다시
+
             if (h.collider.GetComponentInParent<Monster>() != null) continue;
             if (target != null && h.collider.transform.IsChildOf(target.root)) continue;
             // 맵에 붙어 있는 눈사람처럼 갑자기 높아지는 곳은 밟지 않음
             if (!float.IsNaN(lastGroundY) && h.point.y > lastGroundY + maxStepUp) continue;
+            // 너무 깊으면 땅 밑이므로 지금 높이를 유지
+            if (!float.IsNaN(lastGroundY) && h.point.y < lastGroundY - MaxStepDown) return;
 
             lastGroundY = h.point.y;
             Vector3 p = transform.position;
@@ -540,13 +560,52 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
         }
         hp -= Mathf.Max(1, dmg);
         if (hp <= 0) { KilledBy = spell; StartCoroutine(Die()); }
-        else StartCoroutine(HitSquash());
+        else
+        {
+            StartStun();
+            if (squashRoutine != null) StopCoroutine(squashRoutine);
+            squashRoutine = StartCoroutine(HitSquash());
+        }
+    }
+
+    // 피격 경직 시작: 플레이어 반대쪽으로 밀려날 방향을 정함
+    void StartStun()
+    {
+        if (hitStunTime <= 0f) return;
+        stunTimer = hitStunTime;
+        knockMoved = 0f;
+        Vector3 away = target != null ? transform.position - target.position : -transform.forward;
+        away.y = 0f;
+        knockDir = away.sqrMagnitude > 0.001f ? away.normalized : Vector3.zero;
+        Play(idleState);
+    }
+
+    // 경직 중: 처음 절반 동안 빠르게 밀려나고 나머지는 제자리 (이동·공격 안 함)
+    void StunUpdate()
+    {
+        stunTimer -= Time.deltaTime;
+        bobOffset -= Time.deltaTime * 1.5f;   // 좌우 흔들림(wander) 박자도 멈춤 → 다시 걸을 때 옆으로 튀지 않게
+
+        float k = Mathf.Clamp01((1f - stunTimer / hitStunTime) * 2f);
+        float moved = knockbackDistance * (1f - (1f - k) * (1f - k));   // 처음엔 빠르게, 끝엔 천천히
+        Vector3 step = knockDir * (moved - knockMoved);
+        knockMoved = moved;
+
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;   // 추적이 다시 시작되면 Update에서 풀림
+            agent.Move(step);
+            return;
+        }
+        transform.position += step;
+        SnapToGround();
+        lastBounce = 0f;
     }
 
     IEnumerator HitSquash()
     {
         // 맞으면 납작하게 찌그러졌다가 돌아오기
-        Vector3 squash = new Vector3(baseScale.x * 1.25f, baseScale.y * 0.7f, baseScale.z * 1.25f);
+        Vector3 squash = new Vector3(baseScale.x * (1f + squashAmount), baseScale.y * (1f - squashAmount), baseScale.z * (1f + squashAmount));
         float t = 0f;
         while (t < 0.2f)
         {
@@ -560,6 +619,7 @@ public class Monster : MonoBehaviour, ITargetable, IAimBounds
     IEnumerator Die()
     {
         dead = true;
+        if (squashRoutine != null) StopCoroutine(squashRoutine);   // 찌그러짐과 사라지는 연출이 겹쳐 깜빡이지 않게
 
         // [추가] 처치 이벤트 발행: 게임 전체에 "몬스터 한 마리 죽음"을 알림
         // - GameManager: 처치 수·점수 기록 (RunState), 점수 팝업
