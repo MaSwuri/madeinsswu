@@ -85,7 +85,8 @@ public class TutorialDirector : MonoBehaviour
         // 음성 서버가 3초 넘게 연결되지 않으면 안내 (튜토리얼에서 막히지 않게)
         bool online = VoiceService.Instance != null && VoiceService.Instance.IsConnected;
         offlineTime = online ? 0f : offlineTime + Time.deltaTime;
-        bodyText.text = offlineTime > 3f ? body + "\n<size=70%><color=#C92A2A>Voice server not connected</color></size>" : body;
+        string notice = VoiceServerLauncher.IsStarting ? "<color=#666666>Loading voice...</color>" : "<color=#C92A2A>Voice server not connected</color>";
+        bodyText.text = offlineTime > 3f ? $"{body}\n<size=70%>{notice}</size>" : body;
     }
 
     private void OnSpellCast(SpellData spell, float power) => lastCast = spell;

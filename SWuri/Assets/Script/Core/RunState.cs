@@ -39,6 +39,12 @@ public class RunState
         return true;
     }
 
+    // 여러 스펠을 알림(토스트) 없이 한 번에 추가
+    public void UnlockAllSilently(IEnumerable<SpellData> spells)
+    {
+        foreach (SpellData spell in spells) AddSpell(spell);
+    }
+
     public void AddKill(int score = 0)
     {
         Kills++;

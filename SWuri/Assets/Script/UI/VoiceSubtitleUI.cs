@@ -66,7 +66,7 @@ public class VoiceSubtitleUI : MonoBehaviour
     private void OnResult(VoiceResult r)
     {
         // 한글 폰트 설정 전에도 읽을 수 있도록 결과 문구는 영어
-        if (r.reason == "NOT_CONNECTED") SetText("Voice server not connected");
+        if (r.reason == "NOT_CONNECTED") SetText(VoiceServerLauncher.IsStarting ? "Loading voice..." : "Voice server not connected");
         else if (r.success)
         {
             string name = showRoman && !string.IsNullOrEmpty(r.textRoman) ? r.textRoman : r.spellName;

@@ -11,6 +11,8 @@ public class StageInfo
 {
     public string sceneName;
     public GameState startState = GameState.Playing;
+    [Tooltip("켜면 이 스테이지에 들어올 때 모든 스펠을 배운 상태가 됨")]
+    public bool unlockAllSpells = false;
 }
 
 // 게임 상태 + 씬 흐름 + 한 판 데이터(RunState) + 커서 잠금 관리
@@ -341,6 +343,10 @@ public class GameManager : MonoBehaviour
             if (restarting) Run.ResetStage();
             else Run.BeginStage();
             restarting = false;
+
+            // 모든 스펠을 쓰는 스테이지 (보스방): 획득 알림 없이 한 번에 해금
+            if (CurrentStageIndex >= 0 && stages[CurrentStageIndex].unlockAllSpells && spellDatabase != null)
+                Run.UnlockAllSilently(spellDatabase.All);
 
             SetState(CurrentStageIndex >= 0 ? stages[CurrentStageIndex].startState : GameState.Playing);
         }

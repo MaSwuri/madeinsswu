@@ -1,7 +1,12 @@
 # main.py
+import argparse
+import logging
+import multiprocessing
 import os
 import secrets
-import logging
+import sys
+import threading
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Any, Optional
@@ -22,7 +27,12 @@ from routers.voice_ws import router as voice_cast_router
 from services import voice_runtime
 
 # 음성 판정 로그(INFO)를 콘솔에 출력한다
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+# server.exe 는 게임이 창 없이 실행하므로, 문제를 확인할 수 있게 server.log 파일에도 남긴다 (켤 때마다 새로 씀)
+IS_EXE = getattr(sys, "frozen", False)
+_log_handlers: list[logging.Handler] = [logging.StreamHandler()]
+if IS_EXE:
+    _log_handlers.append(logging.FileHandler(database.DATA_DIR / "server.log", mode="w", encoding="utf-8"))
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=_log_handlers)
 
 # 1. DB 테이블 자동 생성
 Base.metadata.create_all(bind=engine)
@@ -316,7 +326,59 @@ def check_and_unlock_spells(save_data: SaveData, db: Session):
 
 
 # ==========================================
-# Uvicorn 서버 자동 실행 코드
+# 서버 실행
+# - python main.py : 개발용. 코드를 고치면 자동으로 다시 시작한다
+# - server.exe     : 게임(VoiceServerLauncher)이 실행한다. 이 컴퓨터에서만 접속할 수 있고, 게임이 꺼지면 함께 꺼진다
 # ==========================================
+def _exit_with_parent(pid: int) -> None:
+    """게임 프로세스(pid)가 끝나면 서버도 종료한다. 게임이 강제 종료돼도 서버가 남지 않게 한다."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        k32.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+        k32.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+        handle = k32.OpenProcess(0x00100000, False, pid)   # SYNCHRONIZE
+        if handle:
+            k32.WaitForSingleObject(handle, 0xFFFFFFFF)    # 끝날 때까지 기다림
+    else:
+        while True:
+            try:
+                os.kill(pid, 0)
+            except OSError:
+                break
+            time.sleep(1)
+    logging.info("게임이 종료되어 서버를 끕니다")
+    os._exit(0)
+
+
+def run_exe() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--parent-pid", type=int, default=0)
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--check", action="store_true", help="모델까지 불러와 보고 바로 끝낸다 (build_server.bat 의 검사용)")
+    args = parser.parse_args()
+
+    for stream in (sys.stdout, sys.stderr):   # 한글을 표시할 수 없는 콘솔에서도 멈추지 않게
+        if stream is not None and hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+    os.chdir(os.path.dirname(os.path.abspath(sys.executable)))   # 모델을 상대 경로로 찾기 위해 (stt._model_path 참고)
+
+    if args.check:
+        voice_runtime.CastService()
+        print("SERVER CHECK OK", flush=True)
+        return
+
+    if args.parent_pid:
+        threading.Thread(target=_exit_with_parent, args=(args.parent_pid,), daemon=True).start()
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_config=None)
+
+
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    multiprocessing.freeze_support()
+    if IS_EXE:
+        run_exe()
+    else:
+        uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

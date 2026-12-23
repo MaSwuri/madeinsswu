@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 3703483137410791104}
   - component: {fileID: 666009972256193791}
   - component: {fileID: 7740751784347348695}
+  - component: {fileID: 5295951141117246490}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -55,12 +56,16 @@ MonoBehaviour:
   stages:
   - sceneName: 1_mob
     startState: 2
+    unlockAllSpells: 0
   - sceneName: 2_boating
     startState: 1
+    unlockAllSpells: 0
   - sceneName: 3_boss
     startState: 2
+    unlockAllSpells: 1
   - sceneName: 4_credit
     startState: 6
+    unlockAllSpells: 0
   spellDatabase: {fileID: 11400000, guid: c3def5ec59264b545878c566b6c1312b, type: 2}
   killScore: 100
   advantageScoreMul: 1.5
@@ -154,6 +159,21 @@ MonoBehaviour:
   swingAngle: 6
   swingTime: 0.35
   maxWaitTime: 2
+--- !u!114 &5295951141117246490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681266394128154769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91b4cba8b36643f7b5a3905d7d360121, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceServerLauncher
+  serverPath: Server/server.exe
+  port: 8000
+  startupTimeout: 90
 --- !u!1 &1933755537587777069
 GameObject:
   m_ObjectHideFlags: 0

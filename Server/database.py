@@ -1,8 +1,31 @@
+import os
+import sys
+import tempfile
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
+
+def _data_dir() -> Path:
+    """game.db 와 server.log 를 두는 폴더. 어디서 실행하든 Server 폴더(exe 는 server.exe 가 있는 폴더)로 고정한다.
+
+    쓰기가 막힌 위치(예: Program Files)면 서버가 꺼지지 않도록 사용자 폴더를 대신 쓴다.
+    """
+    here = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+    try:
+        with tempfile.TemporaryFile(dir=here):
+            return here
+    except OSError:
+        d = Path(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir()) / "SSWURISWURI" / "Server"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+
+DATA_DIR = _data_dir()
+
 # SQLite DB 파일 경로 설정
-SQLALCHEMY_DATABASE_URL = "sqlite:///./game.db"
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{(DATA_DIR / 'game.db').as_posix()}"
 
 # 엔진 생성
 # 파이썬과 SQLite DB 사이 데이터를 주고 받는 통로

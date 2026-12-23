@@ -62,10 +62,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     {
         if (!showHpBar) return;
 
+        // 해상도가 달라도 화면에서 같은 크기로 보이게 (1080p 기준)
+        float ui = Screen.height / 1080f;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(ui, ui, 1f));
+
         float width = 220f;
         float height = 20f;
-        float x = (Screen.width - width) * 0.5f;   // 화면 아래 가운데
-        float y = Screen.height - 44f;
+        float x = (Screen.width / ui - width) * 0.5f;   // 화면 아래 가운데
+        float y = 1080f - 44f;
         float ratio = maxHp > 0f ? currentHp / maxHp : 0f;
 
         GUI.Box(new Rect(x - 2, y - 2, width + 4, height + 4), "");

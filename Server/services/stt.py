@@ -71,6 +71,17 @@ def sensevoice_model_dir() -> Path:
     return _server_dir() / "models" / "sensevoice" / SENSEVOICE_MODEL_NAME
 
 
+def _model_path(p: Path) -> str:
+    """모델 경로 문자열. 경로에 한글 등이 있으면 모델을 못 여는 경우가 있어, 가능하면 영문만 있는 상대 경로로 바꾼다."""
+    if str(p).isascii():
+        return str(p)
+    try:
+        rel = os.path.relpath(p)
+    except ValueError:   # 다른 드라이브
+        return str(p)
+    return rel if rel.isascii() else str(p)
+
+
 class SenseVoiceRecognizer:
     """SenseVoice-Small (sherpa-onnx) 래퍼.
 
@@ -94,8 +105,8 @@ class SenseVoiceRecognizer:
 
         self.model_dir = d
         self.recognizer = sherpa_onnx.OfflineRecognizer.from_sense_voice(
-            model=str(model),
-            tokens=str(tokens),
+            model=_model_path(model),
+            tokens=_model_path(tokens),
             num_threads=CPU_THREADS,
             language=SENSEVOICE_LANGUAGE,
             use_itn=SENSEVOICE_USE_ITN,
